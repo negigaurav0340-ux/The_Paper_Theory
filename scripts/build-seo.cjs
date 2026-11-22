@@ -35,6 +35,10 @@ let cataloguePage=fs.readFileSync(path.join(root,'catalogue.html'),'utf8');
 const catalogueSchema={'@context':'https://schema.org','@graph':[{'@type':'CollectionPage',name:'Custom Sticker Catalogue',url:base+'catalogue.html',description:'Regular 4 × 4, 3 × 4 and 2 × 3 sticker sheets from ₹99, with separate Large and Extra Large long formats.'},{'@type':'ItemList',itemListElement:products.filter(p=>packMap.has(p.id)).map((p,i)=>({'@type':'ListItem',position:i+1,name:p.name,url:base+'products/'+slug(p)+'.html'}))}]};
 cataloguePage=cataloguePage.replace(/<script id="catalogueSchema" type="application\/ld\+json">[\s\S]*?<\/script>/,'').replace('</head>','<script id="catalogueSchema" type="application/ld+json">'+JSON.stringify(catalogueSchema).replace(/</g,'\\u003c')+'</script></head>');
 fs.writeFileSync(path.join(root,'catalogue.html'),cataloguePage);
+// The live site serves pages without ".html" (cleanUrls in vercel.json). Full addresses in canonical tags, share tags, structured data
+// and the sitemap use that clean form. Links between pages keep ".html" so the site still opens from a folder or the local preview server.
+const cleanAddress=text=>text.replace(/https:\/\/thepapertheory\.in\/((?:[\w-]+\/)*)([\w-]+)\.html/g,(match,dir,name)=>'https://thepapertheory.in/'+dir+(name==='index'?'':name));
+for(const f of [...fs.readdirSync(root).filter(f=>f.endsWith('.html')),...fs.readdirSync(path.join(root,'products')).map(f=>'products/'+f),'sitemap.xml']){const file=path.join(root,f),before=fs.readFileSync(file,'utf8'),after=cleanAddress(before);if(after!==before)fs.writeFileSync(file,after);}
 console.log('Generated '+products.length+' product pages and '+pages.length+' sitemap entries.');
 // Make source exports portable even where API/source routes are not served as static files.
 function walk(dir){return fs.readdirSync(dir,{withFileTypes:true}).filter(e=>!['.git','.vercel','node_modules'].includes(e.name)).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);}

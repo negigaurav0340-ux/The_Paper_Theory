@@ -7,9 +7,8 @@ This update adds direct ordering on the website, order alerts in your Gmail inbo
 | Page | What it is for | Who can open it |
 |---|---|---|
 | `https://thepapertheory.in/orders.html` | Orders, payment QR, order emails, visitor emails | You (owner password), or one order from its alert email |
-| `https://thepapertheory.in/inventory.html` | Record and update stock given to each place | You (owner password) |
-| `https://thepapertheory.in/stock.html?place=a` | Read-only stock list for place 1 | That place, with its access code |
-| `https://thepapertheory.in/stock.html?place=b` | Read-only stock list for place 2 | That place, with its access code |
+| `https://thepapertheory.in/inventory.html` | Record and update stock in each section | You (owner password) |
+| A section's private link (copied from the inventory page) | That section's stock list, with a form to report sales | Whoever you send the link to |
 | `https://thepapertheory.in/admin.html` | Analytics dashboard | You (owner password) |
 
 The owner password is the same `CATALOGUE_ADMIN_PASSWORD` you already use for the store editor.
@@ -57,14 +56,18 @@ Orders at or above the free-shipping amount for India arrive with shipping alrea
 
 A website cannot see a visitor's email address unless the visitor types it. The **Visitor emails** tab lists everyone who placed an order or signed up in the new "New drops, first" box in the footer, with name, city, order count and the source they came from. You can search, copy all addresses or export a CSV. Anonymous visits (source, device, pages, approximate city) stay in Analytics.
 
-## Inventory for the two places
+## Inventory by section
 
-1. Open `/inventory.html`. Rename "Place 1" and "Place 2", and set an access code (6+ characters) for each.
-2. Press **+ Add product** for each product you hand over: place, name, price, quantity, and the date given. Typing a product name suggests your catalogue products and fills the price.
+1. Open `/inventory.html`. It starts with two sections. Rename them, and press **+ Add section** for every extra shop, stall or shelf you want to track (up to 20). **Remove section** deletes a section and its rows.
+2. Press **+ Add product** for each product you hand over: section, product, price, quantity, and the date given. Choose a product from the website, which fills its price, or choose **Other product (not on the website)** and type any name.
 3. Press **Save changes**.
-4. Send each place its link (**Copy link**) and its access code. They see only their own list and cannot change it.
+4. Each section has a **private link**. Press **Copy link** and send it to that shop. The link opens their list directly; there is no access code to type.
 
-Update **Sold** when a place tells you what has sold; "Left", stock value and sold value are worked out for you.
+**Sales updates from a shop.** On its page a shop changes the "Sold so far" number beside each product, adds an optional message, and presses **Send sales update**. Your inventory updates straight away and you get an email listing what changed, how many more were sold and what is left. The section card in your inventory shows the date and size of the last update. A shop can change only its own sold numbers, and never above the quantity you gave.
+
+**Keep the links private.** Anyone who has a section's link can see that list and send an update. If a link gets out, press **Reset link** and save: the old link stops working and a new one appears.
+
+You can still edit **Sold** yourself; "Left", stock value and sold value are worked out for you.
 
 ## What is stored
 
@@ -103,7 +106,7 @@ Two light boxes were added to the Light Boxes category at ₹999, the same as th
 
 Open `/orders.html` → **Coupons & game**.
 
-- **The game.** The home page shows a wheel. A visitor enters an email and spins once; the prize is chosen on the server using the chances you set, and a winner gets a one-time coupon code tied to that email. Their email is added to Visitor emails with the source "play-and-win".
+- **The game.** The wheel opens as a pop-up a few seconds after the home page loads, with a cross to close it. It opens by itself once; after a visitor closes it, it stays away for three days, and it never reopens for someone who has played. A "Spin the wheel" banner on the home page reopens it at any time. A visitor enters an email and spins once; the prize is chosen on the server using the chances you set, and a winner gets a one-time coupon code tied to that email. Their email is added to Visitor emails with the source "play-and-win".
 - **Chances.** Out of every 100 spins the starting set-up gives: 10% off 60, better luck next time 15, 10% off the next order 12, 20% off 8, special gift 4, 50% off 1. Change any number, rename prizes, add or remove them, then press Save game. A prize set to 0 is removed from the wheel, so the wheel never shows something nobody can win. The page tells players that prizes are not equally likely.
 - **Limits.** One spin per email (asking again returns the same prize), 3 spins a day per connection, 500 a day in total. Prize coupons last 14 days (next-order coupons at least 60); change the days in the same tab. Untick "Game is open on the website" to switch the game off.
 - **Your own coupons.** "Make a coupon" creates a code such as `WELCOME10`: percent off or a special gift, how many times it can be used, an expiry date, and optionally one customer email. Tick **Show on website** to list it in the Offers section of the home page; leave it unticked to hand the code out yourself.
@@ -121,3 +124,8 @@ The site only shows reviews that customers submit themselves through the form on
 - Old links to a removed `.png` under `/assets/` are answered with the `.webp` file (`rewrites` in `vercel.json`).
 - Images under `/assets/` are cached by browsers for a day, so a returning visitor does not download them again. If you replace an image, give the new file a new name so everyone sees it straight away.
 
+## Web addresses without .html
+
+On the live site every page now answers at a clean address: `thepapertheory.in/orders`, `/inventory`, `/admin`, `/owner`, `/stock?place=a`, `/products/cute-ghost` and so on. The old `.html` addresses still work and forward to the clean ones, so existing links, bookmarks and QR codes keep working. The sitemap, the share-link builder and the links in your emails use the clean form. This is the `cleanUrls` setting in `vercel.json`.
+
+The two old forwarding pages, `product-manager.html` and `catalogue-manager.html`, and their four unused style and script files were removed. Their addresses forward to the store editor.

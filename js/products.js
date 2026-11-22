@@ -652,8 +652,7 @@ window.CATALOGUE = {
       "theme": "Custom Mix",
       "description": "Choose 16 one-inch stickers (4 × 4), 12 two-inch stickers (3 × 4), or 6 three-inch stickers (2 × 3) from the catalogue. Every regular laminated sheet is ₹99; holographic finish is ₹199.",
       "images": [
-        "assets/lifestyle/anime-classics.webp",
-        "assets/lifestyle/anime-meme.webp"
+        "assets/lifestyle/build-your-own-mix.webp"
       ],
       "variants": [
         {
@@ -661,42 +660,42 @@ window.CATALOGUE = {
           "size": "6 stickers · 2 × 3 · 3 inches sheet",
           "finish": "Regular laminated · custom mix",
           "price": 99,
-          "image": "assets/lifestyle/anime-classics.webp"
+          "image": "assets/lifestyle/build-your-own-mix.webp"
         },
         {
           "id": "HOLO-6",
           "size": "6 stickers · 2 × 3 · 3 inches sheet",
           "finish": "Holographic · custom mix",
           "price": 199,
-          "image": "assets/lifestyle/anime-classics.webp"
+          "image": "assets/lifestyle/build-your-own-mix.webp"
         },
         {
           "id": "REG-12",
           "size": "12 stickers · 3 × 4 · 2 inches sheet",
           "finish": "Regular laminated · custom mix",
           "price": 99,
-          "image": "assets/lifestyle/anime-classics.webp"
+          "image": "assets/lifestyle/build-your-own-mix.webp"
         },
         {
           "id": "HOLO-12",
           "size": "12 stickers · 3 × 4 · 2 inches sheet",
           "finish": "Holographic · custom mix",
           "price": 199,
-          "image": "assets/lifestyle/anime-classics.webp"
+          "image": "assets/lifestyle/build-your-own-mix.webp"
         },
         {
           "id": "REG-16",
           "size": "16 stickers · 4 × 4 · 1 inch sheet",
           "finish": "Regular laminated · custom mix",
           "price": 99,
-          "image": "assets/lifestyle/anime-classics.webp"
+          "image": "assets/lifestyle/build-your-own-mix.webp"
         },
         {
           "id": "HOLO-16",
           "size": "16 stickers · 4 × 4 · 1 inch sheet",
           "finish": "Holographic · custom mix",
           "price": 199,
-          "image": "assets/lifestyle/anime-classics.webp"
+          "image": "assets/lifestyle/build-your-own-mix.webp"
         }
       ],
       "unit": "1 custom sheet",
@@ -717,7 +716,7 @@ window.CATALOGUE = {
       "theme": "Your Artwork",
       "description": "Supply your own print-ready sticker artwork for a 4 × 4, 3 × 4, or 2 × 3 sheet at ₹199. Share the original file through Drive or WhatsApp after placing the request.",
       "images": [
-        "assets/lifestyle/anime-classics.webp"
+        "assets/lifestyle/your-artwork-sheet.webp"
       ],
       "variants": [
         {
@@ -725,21 +724,21 @@ window.CATALOGUE = {
           "size": "16 stickers · 4 × 4 · 1 inch sheet",
           "finish": "Regular laminated · supplied artwork",
           "price": 199,
-          "image": "assets/lifestyle/anime-classics.webp"
+          "image": "assets/lifestyle/your-artwork-sheet.webp"
         },
         {
           "id": "UPLOAD-12",
           "size": "12 stickers · 3 × 4 · 2 inches sheet",
           "finish": "Regular laminated · supplied artwork",
           "price": 199,
-          "image": "assets/lifestyle/anime-classics.webp"
+          "image": "assets/lifestyle/your-artwork-sheet.webp"
         },
         {
           "id": "UPLOAD-6",
           "size": "6 stickers · 2 × 3 · 3 inches sheet",
           "finish": "Regular laminated · supplied artwork",
           "price": 199,
-          "image": "assets/lifestyle/anime-classics.webp"
+          "image": "assets/lifestyle/your-artwork-sheet.webp"
         }
       ],
       "unit": "1 customer-artwork sheet",
@@ -921,7 +920,7 @@ window.CATALOGUE = {
       "theme": "Heart · Cloud · Diamond · Star",
       "description": "Choose four of one shape, or the mixed combo with one Heart, one Cloud, one Diamond and one Star.",
       "images": [
-        "assets/products/suncatcher-design-collection.webp"
+        "assets/products/suncatcher-prism-shapes.webp"
       ],
       "variants": [
         {
@@ -929,35 +928,35 @@ window.CATALOGUE = {
           "size": "4-piece pack",
           "finish": "Heart",
           "price": 99,
-          "image": "assets/products/suncatcher-design-collection.webp"
+          "image": "assets/products/suncatcher-prism-shapes.webp"
         },
         {
           "id": "SH-CLOUD",
           "size": "4-piece pack",
           "finish": "Cloud",
           "price": 99,
-          "image": "assets/products/suncatcher-design-collection.webp"
+          "image": "assets/products/suncatcher-prism-shapes.webp"
         },
         {
           "id": "SH-DIAMOND",
           "size": "4-piece pack",
           "finish": "Diamond",
           "price": 99,
-          "image": "assets/products/suncatcher-design-collection.webp"
+          "image": "assets/products/suncatcher-prism-shapes.webp"
         },
         {
           "id": "SH-STAR",
           "size": "4-piece pack",
           "finish": "Star",
           "price": 99,
-          "image": "assets/products/suncatcher-design-collection.webp"
+          "image": "assets/products/suncatcher-prism-shapes.webp"
         },
         {
           "id": "SH-MIX",
           "size": "4-piece combo",
           "finish": "1 each · Heart, Cloud, Diamond, Star",
           "price": 99,
-          "image": "assets/products/suncatcher-design-collection.webp"
+          "image": "assets/products/suncatcher-prism-shapes.webp"
         }
       ],
       "unit": "4 shaped suncatchers",
@@ -1216,7 +1215,9 @@ window.CATALOGUE = {
       ],
       "theme": "Custom",
       "description": "Choose stickers, photo prints, a fridge magnet or a suncatcher. Contents, quantities and price are agreed in your quote; nothing is preselected.",
-      "images": [],
+      "images": [
+        "assets/products/gift-set-collage.webp"
+      ],
       "variants": [
         {
           "id": "quote",

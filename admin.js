@@ -208,7 +208,7 @@
   (() => {
     const packs = new Map((window.STICKER_PACKS || []).map(p => [p.id, p.slug])), products = (window.CATALOGUE?.products || []).filter(p => p.status !== 'soon');
     $('linkProduct').innerHTML = '<option value="">Homepage</option>' + products.map(p => `<option value="${esc(packs.get(p.id) || p.id.toLowerCase())}">${esc(p.name)}</option>`).join('');
-    const build = () => { const page = $('linkProduct').value, campaign = $('linkCampaign').value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); $('linkOut').value = `https://thepapertheory.in/${page ? 'products/' + page + '.html' : ''}?utm_source=${$('linkSource').value}&utm_medium=social${campaign ? '&utm_campaign=' + campaign : ''}`; };
+    const build = () => { const page = $('linkProduct').value, campaign = $('linkCampaign').value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); $('linkOut').value = `https://thepapertheory.in/${page ? 'products/' + page : ''}?utm_source=${$('linkSource').value}&utm_medium=social${campaign ? '&utm_campaign=' + campaign : ''}`; };
     for (const id of ['linkProduct', 'linkSource', 'linkCampaign']) $(id).addEventListener('input', build);
     $('linkCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('linkOut').value); setStatus($('linkStatus'), 'Link copied. Paste it in your bio, story or caption.', 'ok'); } catch { setStatus($('linkStatus'), 'Copy is blocked by this browser. Select the link and copy it yourself.', 'error'); } });
     build();

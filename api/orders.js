@@ -156,7 +156,7 @@ async function place(req, input, cfg) {
   await saveOrder(cfg, order);
   if (coupon) await promo.adjustUse(cfg, coupon.code, 1);
   await saveLead(cfg, customer.email, { type: 'customer', source: order.trafficSource, name: customer.name, city: customer.city, order: true, subscribed: input.subscribe === true });
-  const link = `${S.siteUrl(req)}/orders.html#o=${order.id}&k=${S.sign(cfg.password, 'order:' + order.id)}`;
+  const link = `${S.siteUrl(req)}/orders#o=${order.id}&k=${S.sign(cfg.password, 'order:' + order.id)}`;
   const sent = await S.sendMail({ to: S.mailConfig()?.alert, replyTo: customer.email, ...mail.ownerAlert(order, link) });
   order.emails.ownerAlert = sent.ok ? 'sent' : 'failed: ' + sent.error;
   await saveOrder(cfg, order);

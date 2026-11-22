@@ -258,7 +258,14 @@
 </div>
 </section>
 <section class="section sticker-format-guide" id="stickerPacks"><p class="eyebrow">STICKER SHEETS · ₹99</p><h2>Your designs. Your size.</h2><p>Choose 16 one-inch stickers (4 × 4), 12 two-inch stickers (3 × 4), or 6 three-inch stickers (2 × 3). Every regular sheet is ₹99; holographic finish adds ₹100.</p><a class="button dark" href="catalogue.html">Build your sticker sheet ↗</a></section>
-<section class="section play-win" id="playWin" hidden aria-labelledby="playTitle">
+<section class="section play-teaser" id="playWin" hidden aria-labelledby="playTeaserTitle">
+<div><p class="eyebrow">PLAY &amp; WIN</p><h2 id="playTeaserTitle">Spin once. <em>Win something for your order.</em></h2><p>One spin per email. Your prize is a coupon code for your bag.</p></div>
+<button type="button" class="button dark" data-play-open>Spin the wheel</button>
+</section>
+<dialog class="play-dialog" id="playDialog" aria-labelledby="playTitle">
+<button type="button" class="dialog-close" id="playClose" aria-label="Close Play and win">×</button>
+<div class="play-win">
+<div class="play-wheel-wrap"><span class="play-pointer" aria-hidden="true"></span><svg id="playWheel" viewBox="-104 -104 208 208" role="img" aria-label="Prize wheel"></svg></div>
 <div class="play-copy">
 <p class="eyebrow">PLAY &amp; WIN</p>
 <h2 id="playTitle">Spin once.<br><em>Win something for your order.</em></h2>
@@ -271,8 +278,8 @@
 </form>
 <div id="playResult" class="play-result" role="status" aria-live="polite" hidden></div>
 </div>
-<div class="play-wheel-wrap"><span class="play-pointer" aria-hidden="true"></span><svg id="playWheel" viewBox="-104 -104 208 208" role="img" aria-label="Prize wheel"></svg></div>
-</section>
+</div>
+</dialog>
 <section class="section offers" id="offers" hidden aria-labelledby="offersTitle">
 <p class="eyebrow">COUPONS</p>
 <h2 id="offersTitle">Offers you can use today.</h2>

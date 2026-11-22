@@ -14,7 +14,7 @@
       ]
     },
     {
-      "source": "/(owner|catalogue-manager|product-manager|review-manager|admin|orders|inventory|stock).html",
+      "source": "/(owner|review-manager|admin|orders|inventory|stock)(\\.html)?",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -67,6 +67,19 @@
     {
       "source": "/assets/(.*)\\.png",
       "destination": "/assets/$1.webp"
+    }
+  ],
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/catalogue-manager(\\.html)?",
+      "destination": "/owner#designs",
+      "permanent": true
+    },
+    {
+      "source": "/product-manager(\\.html)?",
+      "destination": "/owner#products",
+      "permanent": true
     }
   ]
 }

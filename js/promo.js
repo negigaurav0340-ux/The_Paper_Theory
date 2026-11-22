@@ -82,7 +82,7 @@
 <p class="play-actions"><button type="button" class="button dark" id="playCopy">Copy code</button>${next ? '' : '<button type="button" class="button light" id="playUse">Use it in my bag</button>'}</p>`;
       $('playCopy').onclick = event => copy(result.code, event.currentTarget);
       const info = { code: result.code, type: prize.type === 'gift' ? 'gift' : 'percent', value: prize.value || 0, label: prize.type === 'gift' ? 'Special gift with your order' : `${prize.value}% off`, nextOrder: next };
-      if (!next) { window.TPTCoupon.set(info); $('playUse').onclick = () => window.TPTStore?.openCart(); }
+      if (!next) { window.TPTCoupon.set(info); $('playUse').onclick = () => { $('playDialog').close(); window.TPTStore?.openCart(); }; }
     }
     box.hidden = false;
   }
@@ -103,6 +103,17 @@
     const game = view.game, wheel = $('playWheel');
     if (!wheel || !game?.enabled || (game.prizes || []).length < 2) return;
     drawWheel(wheel, game.prizes); $('playWin').hidden = false;
+    // The game opens in a pop-up. It appears by itself once, a few seconds after the page loads, and not again for
+    // three days after it is closed or once the visitor has played; the "Spin the wheel" button always reopens it.
+    const dialog = $('playDialog'), SEEN = 'tpt-play-seen-v1', DONE = 'tpt-play-done-v1';
+    const recall = key => { try { return localStorage.getItem(key); } catch { return null; } };
+    const note = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+    const open = () => { if (!dialog.open && !document.querySelector('dialog[open]')) dialog.showModal(); };
+    document.addEventListener('click', event => { if (event.target.closest('[data-play-open]')) open(); });
+    $('playClose').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); }); // a click on the dimmed backdrop
+    dialog.addEventListener('close', () => note(SEEN, String(Date.now())));
+    if (!recall(DONE) && Date.now() - Number(recall(SEEN) || 0) > 3 * 86400000) setTimeout(() => { if (!$('siteLoader') || $('siteLoader').hidden || getComputedStyle($('siteLoader')).display === 'none') open(); else setTimeout(open, 2500); }, 3500);
     $('playForm').addEventListener('submit', async event => {
       event.preventDefault();
       const email = $('playEmail').value.trim(), button = $('playSpin'), box = $('playResult');
@@ -111,7 +122,7 @@
       try {
         const result = await post({ action: 'spin', email, consent: true, website: $('playWebsite').value });
         await landOn(result.index, game.prizes.length);
-        showResult(result);
+        showResult(result); note(DONE, '1');
         window.TPTAnalytics?.track('game_played', { surface: 'play_and_win' });
         button.textContent = 'Played';
       } catch (error) {

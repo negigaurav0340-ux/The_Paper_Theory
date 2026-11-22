@@ -51,7 +51,7 @@ const customer = { name: 'Asha Verma', phone: '+91 98765 43210', email: 'asha@ex
   assert.equal(r.status, 201, JSON.stringify(r.body)); assert.match(r.body.id, /^TPT-\d{6}-[A-Z0-9]{4}$/); assert.equal(r.body.subtotal, 198); assert.equal(r.body.total, null);
   const id = r.body.id, alert = sentMail.at(-1);
   assert.equal(alert.replyTo, 'asha@example.com'); assert(alert.subject.includes(id) && alert.html.includes('Gym Motivation') && !alert.html.includes('Tampered'));
-  const key = alert.html.match(/orders\.html#o=TPT-\d{6}-[A-Z0-9]{4}&amp;k=([a-f0-9]{40})/)[1];
+  const key = alert.html.match(/orders#o=TPT-\d{6}-[A-Z0-9]{4}&amp;k=([a-f0-9]{40})/)[1];
   assert.equal(sentMail.length, 1, 'Nothing is emailed to the customer before the owner confirms');
   r = await call(orders, 'POST', { body: { action: 'place', customer: { ...customer, email: '' }, items: [{ type: 'product', productId: 'PACK-GYM-MOTIVATION', variantId: 'REG', quantity: 1 }] } }); assert.equal(r.status, 400);
   r = await call(orders, 'POST', { body: { action: 'place', customer, items: [{ type: 'product', productId: 'PACK-GYM-MOTIVATION', variantId: 'REG', quantity: 1 }] }, headers: { origin: 'https://evil.example' } }); assert.equal(r.status, 403);
@@ -91,7 +91,7 @@ const customer = { name: 'Asha Verma', phone: '+91 98765 43210', email: 'asha@ex
   r = await call(orders, 'POST', { body: { action: 'paid', id, key, reference: 'UPI123' } }); assert.equal(r.body.order.status, 'paid'); assert(sentMail.at(-1).subject.includes('Payment received'));
   assert.equal(JSON.parse(db.get('tpt:events:v1')[0]).revenue, 248, 'Paid orders feed verified revenue into analytics');
   r = await call(orders, 'POST', { body: { action: 'confirm', id, key, shipping: 0 } }); assert.equal(r.status, 409);
-  r = await call(orders, 'POST', { body: { action: 'shipped', id, key, courier: 'India Post', tracking: 'EH123' } }); assert.equal(r.body.order.status, 'shipped'); assert(sentMail.at(-1).html.includes('EH123')); assert(sentMail.at(-1).html.includes('https://thepapertheory.in/index.html?product=PACK-GYM-MOTIVATION'), 'The shipped email asks for a review');
+  r = await call(orders, 'POST', { body: { action: 'shipped', id, key, courier: 'India Post', tracking: 'EH123' } }); assert.equal(r.body.order.status, 'shipped'); assert(sentMail.at(-1).html.includes('EH123')); assert(sentMail.at(-1).html.includes('https://thepapertheory.in/?product=PACK-GYM-MOTIVATION'), 'The shipped email asks for a review');
 
   /* Manual orders, visitor emails and the owner list. */
   r = await call(orders, 'POST', { headers: owner, body: { action: 'create', channel: 'Instagram', status: 'paid', date: '2026-11-10', shipping: 40, customer: { name: 'Ravi <script>' }, items: [{ name: 'Anime sticker sheet', option: 'Holographic', quantity: 3, unitPrice: 199 }] } });
@@ -101,17 +101,31 @@ const customer = { name: 'Asha Verma', phone: '+91 98765 43210', email: 'asha@ex
   r = await call(orders, 'GET', { headers: owner }); assert.equal(r.status, 200); assert.equal(r.body.orders.length, 6); assert.equal(r.body.mail.sender, 'thepapertheory.in@gmail.com');
   assert.deepEqual(r.body.leads.map(l => l.email).sort(), ['asha@example.com', 'fan@example.com']); assert.equal(r.body.leads.find(l => l.email === 'asha@example.com').orders, 6);
 
-  /* Inventory: the owner edits; each place sees only its own stock with its own access code. */
+  /* Inventory: the owner edits and adds sections; each section opens from its private link, with nothing to type, and can send a sales update. */
   r = await call(inventory, 'GET'); assert.equal(r.status, 401);
   r = await call(inventory, 'GET', { headers: owner }); assert.equal(r.status, 200); assert.equal(r.body.places.length, 2);
-  const places = [{ id: 'a', name: 'Campus Cafe', contact: 'Meera', code: 'cafe-2468' }, { id: 'b', name: 'Book Nook', contact: '', code: 'nook-1357' }];
-  r = await call(inventory, 'POST', { headers: owner, body: { action: 'save', rev: r.body.rev, places, items: [{ placeId: 'a', name: 'Gym Motivation sheet', price: 99, quantity: 10, sold: 3, givenOn: '2026-11-01' }, { placeId: 'b', name: 'Eren Light Box', price: 999, quantity: 2, sold: 0, givenOn: '2026-11-05' }] } });
-  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.items.length, 2); assert(r.body.places.every(p => p.hasCode && !('codeHash' in p)));
+  const places = [{ id: 'a', name: 'Campus Cafe', contact: 'Meera' }, { id: 'b', name: 'Book Nook', contact: '' }, { id: 's1a2b3c4d', name: 'Sunday stall', contact: '' }];
+  r = await call(inventory, 'POST', { headers: owner, body: { action: 'save', rev: r.body.rev, places, items: [{ placeId: 'a', name: 'Gym Motivation sheet', price: 99, quantity: 10, sold: 3, givenOn: '2026-11-01' }, { placeId: 'b', name: 'Eren Light Box', price: 999, quantity: 2, sold: 0, givenOn: '2026-11-05' }, { placeId: 's1a2b3c4d', name: 'Hand-painted bookmark', price: 60, quantity: 12, sold: 0, givenOn: '2026-11-08' }] } });
+  assert.equal(r.status, 200); assert.equal(r.body.places.length, 3, 'The owner can add a section'); assert.equal(r.body.items.find(i => i.placeId === 's1a2b3c4d').name, 'Hand-painted bookmark', 'A product that is not on the website can be recorded');
+  const keyA = r.body.places[0].key, keyB = r.body.places[1].key; assert.match(keyA, /^[a-f0-9]{32}$/); assert.notEqual(keyA, keyB);
   r = await call(inventory, 'POST', { headers: owner, body: { action: 'save', rev: 0, places, items: [] } }); assert.equal(r.status, 409, 'A stale editor cannot overwrite newer stock');
-  r = await call(inventory, 'POST', { headers: { 'x-place-code': 'cafe-2468' }, body: { action: 'save', rev: 1, places, items: [] } }); assert.equal(r.status, 401, 'A place code cannot edit');
-  r = await call(inventory, 'GET', { query: { place: 'a' }, headers: { 'x-place-code': 'cafe-2468' } }); assert.equal(r.status, 200); assert.equal(r.body.items.length, 1); assert.equal(r.body.items[0].name, 'Gym Motivation sheet'); assert.equal(r.body.place.name, 'Campus Cafe');
-  r = await call(inventory, 'GET', { query: { place: 'b' }, headers: { 'x-place-code': 'cafe-2468' } }); assert.equal(r.status, 401, 'One place cannot read the other');
-  r = await call(inventory, 'POST', { headers: owner, body: { action: 'save', rev: 1, places, items: [{ placeId: 'a', name: 'x', price: -5, quantity: 1, givenOn: '2026-11-01' }] } }); assert.equal(r.status, 400);
+  r = await call(inventory, 'GET', { query: { place: 'a', k: keyA } }); assert.equal(r.status, 200, 'The private link opens the list with no code'); assert.equal(r.body.items.length, 1); assert.equal(r.body.place.name, 'Campus Cafe');
+  r = await call(inventory, 'GET', { query: { place: 'b', k: keyA } }); assert.equal(r.status, 401, 'One section cannot read another');
+  r = await call(inventory, 'GET', { query: { place: 'a' } }); assert.equal(r.status, 401, 'The link needs its key');
+  r = await call(inventory, 'POST', { body: { action: 'save', rev: 1, places, items: [] } }); assert.equal(r.status, 401, 'A link cannot edit the inventory');
+  // A shop reports sales from its link: only its own sold counts change, and the owner is emailed.
+  const itemA = r = (await call(inventory, 'GET', { query: { place: 'a', k: keyA } })).body.items[0];
+  r = await call(inventory, 'POST', { body: { action: 'report', place: 'a', k: keyA, sales: [{ id: itemA.id, sold: 11 }] } }); assert.equal(r.status, 400, 'Sold cannot exceed what was given');
+  r = await call(inventory, 'POST', { body: { action: 'report', place: 'b', k: keyA, sales: [] , message: 'hi' } }); assert.equal(r.status, 401);
+  const mailsBefore = sentMail.length;
+  r = await call(inventory, 'POST', { body: { action: 'report', place: 'a', k: keyA, sales: [{ id: itemA.id, sold: 7 }], message: 'Please send 10 more <b>sheets</b>' } });
+  assert.equal(r.status, 200); assert.equal(r.body.items[0].sold, 7); assert.equal(sentMail.length, mailsBefore + 1);
+  assert.match(sentMail.at(-1).subject, /Sales update from Campus Cafe: 4 sold/); assert(sentMail.at(-1).html.includes('3 → <b>7</b>')); assert(!sentMail.at(-1).html.includes('<b>sheets</b>'), 'A shop message is escaped in the email');
+  r = await call(inventory, 'GET', { headers: owner }); assert.equal(r.body.items.find(i => i.placeId === 'a').sold, 7); assert.equal(r.body.items.find(i => i.placeId === 'b').sold, 0); assert.equal(r.body.places[0].lastReport.units, 4);
+  // Resetting a link switches the old one off; removing a section removes it for good.
+  r = await call(inventory, 'POST', { headers: owner, body: { action: 'save', rev: r.body.rev, places: [{ ...places[0], resetLink: true }, places[1]], items: r.body.items.filter(i => i.placeId !== 's1a2b3c4d') } }); assert.equal(r.status, 200); assert.equal(r.body.places.length, 2); assert.notEqual(r.body.places[0].key, keyA);
+  r = await call(inventory, 'GET', { query: { place: 'a', k: keyA } }); assert.equal(r.status, 401, 'The old link stops working after a reset');
+  r = await call(inventory, 'POST', { headers: owner, body: { action: 'save', rev: 3, places, items: [{ placeId: 'a', name: 'x', price: -5, quantity: 1, givenOn: '2026-11-01' }] } }); assert.equal(r.status, 400);
 
   /* Coupons and the Play & win game. */
   const promo = require('../server/promo.cjs'), web = n => ({ 'x-forwarded-for': '198.51.100.' + n });
@@ -150,5 +164,5 @@ const customer = { name: 'Asha Verma', phone: '+91 98765 43210', email: 'asha@ex
   r = await call(orders, 'POST', { headers: web(4), body: { action: 'place', customer: { ...customer, email: 'gift@example.com' }, items: twoSheets, coupon: 'NEXT10' } }); assert.equal(r.status, 201); assert.equal(r.body.couponDiscount, 20);
   r = await call(orders, 'POST', { headers: owner, body: { action: 'promo' } }); assert.equal(r.body.plays, 1); assert.ok(r.body.coupons.length >= 4);
   r = await call(orders, 'POST', { headers: owner, body: { action: 'coupon-delete', code: 'WELCOME10' } }); r = await call(orders, 'POST', { headers: web(1), body: { action: 'coupon', code: 'WELCOME10' } }); assert.equal(r.status, 400);
-  console.log('PASS: coupons and the Play & win game (weights, one spin per email, email-bound codes, next-order and gift rules), mail structure and SMTP dialogue, server-side pricing and bundle saving, owner-confirm-before-customer-email flow, payment QR email, link/owner access limits, manual orders, visitor emails and two-place inventory.');
+  console.log('PASS: coupons and the Play & win game (weights, one spin per email, email-bound codes, next-order and gift rules), mail structure and SMTP dialogue, server-side pricing and bundle saving, owner-confirm-before-customer-email flow, payment QR email, link/owner access limits, manual orders, visitor emails, and inventory sections with private links and emailed sales updates.');
 })().catch(e => { console.error(e); process.exitCode = 1; });

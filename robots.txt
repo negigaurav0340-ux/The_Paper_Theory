@@ -1,11 +1,10 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /owner.html
-Disallow: /admin.html
-Disallow: /catalogue-manager.html
-Disallow: /product-manager.html
-Disallow: /orders.html
-Disallow: /inventory.html
-Disallow: /stock.html
+Disallow: /owner
+Disallow: /admin
+Disallow: /review-manager
+Disallow: /orders
+Disallow: /inventory
+Disallow: /stock
 Sitemap: https://thepapertheory.in/sitemap.xml

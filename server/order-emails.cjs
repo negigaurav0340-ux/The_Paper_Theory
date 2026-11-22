@@ -92,7 +92,7 @@ ${noteBlock(order.ownerNote)}${itemsTable(order)}${deliveryBlock(order)}`);
 function customerShipped(order, site) {
   const first = order.customer.name.split(' ')[0], t = order.tracking || {};
   // Ask for a review once the parcel is on its way; the link opens the first product they bought.
-  const bought = order.items.find(i => /^[A-Z0-9-]{3,40}$/.test(i.productId || '')), reviewLink = site && bought ? `${site}/index.html?product=${encodeURIComponent(bought.productId)}` : '';
+  const bought = order.items.find(i => /^[A-Z0-9-]{3,40}$/.test(i.productId || '')), reviewLink = site && bought ? `${site}/?product=${encodeURIComponent(bought.productId)}` : '';
   const review = reviewLink ? `<p style="margin:18px 0 0;font-size:14px;line-height:1.6">When it arrives, tell other shoppers how it looks. A short review with a photo helps a small shop a lot.</p>${button(reviewLink, 'Leave a review', GREEN)}` : '';
   const track = t.courier || t.number ? `<p style="margin:0 0 16px;font-size:15px;line-height:1.6">${t.courier ? 'Courier: <b>' + e(t.courier) + '</b>' : ''}${t.courier && t.number ? '<br>' : ''}${t.number ? 'Tracking number: <b>' + e(t.number) + '</b>' : ''}</p>` : '';
   const html = shell(`Your order is on its way, ${e(first)}.`, `
