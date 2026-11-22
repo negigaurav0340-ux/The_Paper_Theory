@@ -77,7 +77,7 @@ Four 12-sticker sheets were added the same way as earlier packs (product, pack, 
 ## Bundle offer, delivery line, reviews and share links
 
 - **Any 3 sheets for ₹249.** Every three regular ₹99 sticker sheets in a bag cost ₹249 together. The bag shows the saving and tells a shopper who is one or two sheets short. The server applies the same rule, so the order, your alert email and the payment email all carry the "Bundle saving" line. Holographic sheets and non-sticker products are not part of it. To change or stop the offer, edit `bundleOffer` at the end of `js/products.js` (quantity, price, eligiblePrice), or delete that block.
-- **Shipping** is unchanged: free from ₹699, otherwise you set it when you confirm the order.
+- **Shipping:** free from ₹599 (was ₹699); below that you set the charge when you confirm the order. The figure lives in `freeShippingThreshold` in `js/products.js`.
 - **Dispatch and damage line.** The bag, each product window and each product page say: dispatch usually takes 2–4 business days, and what to send if an item arrives damaged.
 - **Review request.** The "order shipped" email ends with a Leave a review button for the product bought.
 - **Share links.** Analytics has a "Share links" box that builds a link to any product page with the source and post name attached, so each post shows up by name in your traffic report.
@@ -85,3 +85,39 @@ Four 12-sticker sheets were added the same way as earlier packs (product, pack, 
 ## Checks
 
 `npm run check` now also runs `scripts/verify-orders.cjs`, which tests the order flow, emails, access rules and inventory against an in-memory database with no network.
+
+## Custom name stickers (₹99 per A4 sheet)
+
+"Custom Name Stickers · Birthdays & Return Gifts" (`CUS-001`) costs ₹99 per A4 sheet, with as many stickers as fit on the sheet at the size the customer picks. A shopper presses Personalise, chooses the sticker size and number of sheets, writes a short brief (name, age or message, theme, date needed) and places the order like any other.
+
+- The order arrives in the Orders panel and your alert email with the brief in the item details and the price already worked out.
+- Send the customer a design preview before printing. If the job needs more than the sheet price, add it in **Extra / discount** when you confirm.
+- Change the price in the store editor, the same way as the sticker packs.
+- The two product photos show a real order with a child's first name on it. Check the family is happy for it to be shown, or replace the photos.
+
+## Ram Mandir light boxes
+
+Two light boxes were added to the Light Boxes category at ₹999, the same as the other A4 light boxes: "Ram Mandir Waterfall" (`LIT-RAM-WATERFALL`) and "Jai Shri Ram Mandir" (`LIT-RAM-JAI`). Each has a light-off and a light-on picture cut from your photos, and both appear in the light box showcase on the home page, on `light-boxes.html` and on their own product pages. Change the price or wording in the store editor.
+
+## Play & win game and coupons
+
+Open `/orders.html` → **Coupons & game**.
+
+- **The game.** The home page shows a wheel. A visitor enters an email and spins once; the prize is chosen on the server using the chances you set, and a winner gets a one-time coupon code tied to that email. Their email is added to Visitor emails with the source "play-and-win".
+- **Chances.** Out of every 100 spins the starting set-up gives: 10% off 60, better luck next time 15, 10% off the next order 12, 20% off 8, special gift 4, 50% off 1. Change any number, rename prizes, add or remove them, then press Save game. A prize set to 0 is removed from the wheel, so the wheel never shows something nobody can win. The page tells players that prizes are not equally likely.
+- **Limits.** One spin per email (asking again returns the same prize), 3 spins a day per connection, 500 a day in total. Prize coupons last 14 days (next-order coupons at least 60); change the days in the same tab. Untick "Game is open on the website" to switch the game off.
+- **Your own coupons.** "Make a coupon" creates a code such as `WELCOME10`: percent off or a special gift, how many times it can be used, an expiry date, and optionally one customer email. Tick **Show on website** to list it in the Offers section of the home page; leave it unticked to hand the code out yourself.
+- **Using a coupon.** The shopper types the code in the bag, or presses "Use it in my bag" after winning. The bag shows the saving, and the server works it out again when the order is placed: a percentage off the priced items after the bundle saving, never off shipping. One coupon per order.
+- **In your orders.** The alert email, the order in the panel and the customer's payment email all show the coupon line. A "Special gift" coupon changes no price; the order says "Add the gift" so you remember to pack one. Cancelling an order frees its coupon to be used again.
+- **All coupons** lists every code with who can use it, how often it was used and when it expires. Turn one off or delete it there.
+
+## Reviews
+
+The site only shows reviews that customers submit themselves through the form on each product, after you approve them in `review-manager.html`. Nothing is pre-filled. The "order shipped" email asks each buyer for one.
+
+## Size and loading (November)
+
+- Unused PNG copies of images that already had a lighter WebP version were removed; the site went from about 97 MB to about 46 MB.
+- Old links to a removed `.png` under `/assets/` are answered with the `.webp` file (`rewrites` in `vercel.json`).
+- Images under `/assets/` are cached by browsers for a day, so a returning visitor does not download them again. If you replace an image, give the new file a new name so everyone sees it straight away.
+

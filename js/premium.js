@@ -16,7 +16,9 @@
   const designs = {
     eren: { productId: 'LIT-001', variant: 'LIT-EREN-A4', label: 'Eren', off: 'assets/lightbox/lightbox-eren-off.webp', on: 'assets/lightbox/lightbox-eren-on.webp' },
     goku: { productId: 'LIT-GOKU', variant: 'LIT-GOKU-A4', label: 'Goku', off: 'assets/lightbox/lightbox-goku-off.webp', on: 'assets/lightbox/lightbox-goku-on.webp' },
-    luffy: { productId: 'LIT-LUFFY', variant: 'LIT-LUFFY-A4', label: 'Luffy', off: 'assets/lightbox/lightbox-luffy-off.webp', on: 'assets/lightbox/lightbox-luffy-on.webp' }
+    luffy: { productId: 'LIT-LUFFY', variant: 'LIT-LUFFY-A4', label: 'Luffy', off: 'assets/lightbox/lightbox-luffy-off.webp', on: 'assets/lightbox/lightbox-luffy-on.webp' },
+    ramwaterfall: { productId: 'LIT-RAM-WATERFALL', variant: 'LIT-RAM-WATERFALL-A4', label: 'Ram Mandir Waterfall', off: 'assets/lightbox/lightbox-ram-mandir-waterfall-off.webp', on: 'assets/lightbox/lightbox-ram-mandir-waterfall-on.webp' },
+    ramjai: { productId: 'LIT-RAM-JAI', variant: 'LIT-RAM-JAI-A4', label: 'Jai Shri Ram Mandir', off: 'assets/lightbox/lightbox-ram-mandir-jai-shri-ram-off.webp', on: 'assets/lightbox/lightbox-ram-mandir-jai-shri-ram-on.webp' }
   };
   for (const [key,item] of Object.entries(designs)) {
     const product=catalogue.products.find(p=>p.id===item.productId);

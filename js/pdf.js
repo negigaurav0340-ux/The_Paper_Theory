@@ -97,7 +97,7 @@
     text(page, `PRODUCT SUBTOTAL: Rs. ${subtotal.toLocaleString('en-IN')}`, left, top, 13, bold); top += 22;
     const deal = window.TPTCartUtils?.bundle(bundleLines, window.CATALOGUE?.bundleOffer) || { discount: 0 };
     if (deal.discount) { text(page, `BUNDLE SAVING (3 sheets for Rs. ${window.CATALOGUE.bundleOffer.price}): - Rs. ${deal.discount.toLocaleString('en-IN')}  |  PRODUCT TOTAL: Rs. ${(subtotal - deal.discount).toLocaleString('en-IN')}`, left, top, 9, bold); top += 16; subtotal -= deal.discount; }
-    const freeShippingThreshold = window.CATALOGUE?.freeShippingThreshold || 699;
+    const freeShippingThreshold = window.CATALOGUE?.freeShippingThreshold || 599;
     const freeShipping = customer.country === 'India' && subtotal >= freeShippingThreshold;
     text(page, freeShipping ? `SHIPPING: FREE - product subtotal reached Rs. ${freeShippingThreshold}.` : `SHIPPING: Calculated at order confirmation using the delivery PIN code. Free from Rs. ${freeShippingThreshold}.`, left, top, 8, regular, freeShipping ? colours.blue : colours.muted); top += 14;
     if (cart.some(item => item.type === 'custom')) { text(page, 'CUSTOM WORK: Final quote confirmed after artwork review.', left, top, 8, regular, colours.muted); top += 14; }

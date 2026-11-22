@@ -55,7 +55,15 @@ const customer = { name: 'Asha Verma', phone: '+91 98765 43210', email: 'asha@ex
   assert.equal(sentMail.length, 1, 'Nothing is emailed to the customer before the owner confirms');
   r = await call(orders, 'POST', { body: { action: 'place', customer: { ...customer, email: '' }, items: [{ type: 'product', productId: 'PACK-GYM-MOTIVATION', variantId: 'REG', quantity: 1 }] } }); assert.equal(r.status, 400);
   r = await call(orders, 'POST', { body: { action: 'place', customer, items: [{ type: 'product', productId: 'PACK-GYM-MOTIVATION', variantId: 'REG', quantity: 1 }] }, headers: { origin: 'https://evil.example' } }); assert.equal(r.status, 403);
-  r = await call(orders, 'POST', { body: { action: 'place', customer, items: [{ type: 'product', productId: 'LIT-001', variantId: [...orders._test.prices().get('LIT-001').variants.keys()][0], quantity: 1 }] } }); assert.equal(r.status, 201); assert.equal(r.body.shipping, 0, 'Free shipping applies automatically at ₹699 or more');
+  r = await call(orders, 'POST', { body: { action: 'place', customer, items: [{ type: 'product', productId: 'LIT-001', variantId: [...orders._test.prices().get('LIT-001').variants.keys()][0], quantity: 1 }] } }); assert.equal(r.status, 201); assert.equal(r.body.shipping, 0, 'Free shipping applies automatically at ₹599 or more');
+  // The threshold is ₹599: a ₹599 order ships free, a ₹597 order waits for the owner to set shipping.
+  const other = { 'x-forwarded-for': '203.0.113.77' };
+  r = await call(orders, 'POST', { headers: other, body: { action: 'place', customer, items: [{ type: 'product', productId: 'SUN-001', variantId: 'SUN-5', quantity: 1 }] } }); assert.equal(r.body.subtotal, 599); assert.equal(r.body.shipping, 0);
+  r = await call(orders, 'POST', { headers: other, body: { action: 'place', customer, items: [{ type: 'product', productId: 'PACK-GYM-MOTIVATION', variantId: 'HOLO', quantity: 3 }] } }); assert.equal(r.body.subtotal, 597); assert.equal(r.body.shipping, null);
+  // A custom request (name stickers) has no price until the owner quotes it at confirmation.
+  r = await call(orders, 'POST', { headers: other, body: { action: 'place', customer, items: [{ type: 'custom', name: 'Custom Name Stickers · Birthdays & Return Gifts', option: 'Name & occasion stickers · 3 inches · Regular laminated', quantity: 30, unitPrice: 5 }], note: 'Name: Aarav, turning 5' } });
+  assert.equal(r.status, 201); assert.equal(r.body.total, null, 'A quote request has no total yet'); assert.equal(r.body.subtotal, 0, 'A price typed in the browser is ignored for custom requests');
+  { const quoteId = r.body.id; const q = await call(orders, 'POST', { headers: owner, body: { action: 'confirm', id: quoteId, shipping: 40, adjustment: 450, adjustmentLabel: 'Custom stickers · 30 pieces' } }); assert.equal(q.status, 200); assert.equal(q.body.order.total, 490, 'The owner quote plus shipping becomes the total'); sentMail.pop(); }
 
   /* Bundle: every 3 regular ₹99 sheets cost ₹249, worked out on the server. */
   r = await call(orders, 'POST', { body: { action: 'place', customer, items: [{ type: 'product', productId: 'PACK-GYM-MOTIVATION', variantId: 'REG', quantity: 2 }, { type: 'product', productId: 'PACK-HEALTHY-FOOD', variantId: 'REG', quantity: 2 }, { type: 'product', productId: 'PACK-GYM-MOTIVATION', variantId: 'HOLO', quantity: 1 }] } });
@@ -90,8 +98,8 @@ const customer = { name: 'Asha Verma', phone: '+91 98765 43210', email: 'asha@ex
   assert.equal(r.status, 201); assert.equal(r.body.order.total, 637); assert.equal(r.body.order.customer.name, 'Ravi script'); assert.equal(r.body.order.origin, 'manual');
   r = await call(orders, 'POST', { body: { action: 'subscribe', email: 'Fan@Example.com', consent: true, source: 'footer' } }); assert.equal(r.status, 201);
   r = await call(orders, 'POST', { body: { action: 'subscribe', email: 'nope', consent: true } }); assert.equal(r.status, 400);
-  r = await call(orders, 'GET', { headers: owner }); assert.equal(r.status, 200); assert.equal(r.body.orders.length, 3); assert.equal(r.body.mail.sender, 'thepapertheory.in@gmail.com');
-  assert.deepEqual(r.body.leads.map(l => l.email).sort(), ['asha@example.com', 'fan@example.com']); assert.equal(r.body.leads.find(l => l.email === 'asha@example.com').orders, 3);
+  r = await call(orders, 'GET', { headers: owner }); assert.equal(r.status, 200); assert.equal(r.body.orders.length, 6); assert.equal(r.body.mail.sender, 'thepapertheory.in@gmail.com');
+  assert.deepEqual(r.body.leads.map(l => l.email).sort(), ['asha@example.com', 'fan@example.com']); assert.equal(r.body.leads.find(l => l.email === 'asha@example.com').orders, 6);
 
   /* Inventory: the owner edits; each place sees only its own stock with its own access code. */
   r = await call(inventory, 'GET'); assert.equal(r.status, 401);
@@ -104,5 +112,43 @@ const customer = { name: 'Asha Verma', phone: '+91 98765 43210', email: 'asha@ex
   r = await call(inventory, 'GET', { query: { place: 'a' }, headers: { 'x-place-code': 'cafe-2468' } }); assert.equal(r.status, 200); assert.equal(r.body.items.length, 1); assert.equal(r.body.items[0].name, 'Gym Motivation sheet'); assert.equal(r.body.place.name, 'Campus Cafe');
   r = await call(inventory, 'GET', { query: { place: 'b' }, headers: { 'x-place-code': 'cafe-2468' } }); assert.equal(r.status, 401, 'One place cannot read the other');
   r = await call(inventory, 'POST', { headers: owner, body: { action: 'save', rev: 1, places, items: [{ placeId: 'a', name: 'x', price: -5, quantity: 1, givenOn: '2026-11-01' }] } }); assert.equal(r.status, 400);
-  console.log('PASS: mail structure and SMTP dialogue, server-side pricing and bundle saving, owner-confirm-before-customer-email flow, payment QR email, link/owner access limits, manual orders, visitor emails and two-place inventory.');
+
+  /* Coupons and the Play & win game. */
+  const promo = require('../server/promo.cjs'), web = n => ({ 'x-forwarded-for': '198.51.100.' + n });
+  { // Prizes follow the owner's weights: with the default weights, most spins land on 10% off and every listed prize can come up.
+    const counts = {}; for (let i = 0; i < 20000; i++) { const p = promo._test.pick(promo.DEFAULT.prizes); counts[p.id] = (counts[p.id] || 0) + 1; }
+    assert.ok(counts.p10 > 11000 && counts.p10 < 13000, '10% off lands about 60% of the time'); assert.ok(promo.DEFAULT.prizes.every(p => counts[p.id] > 0), 'Every prize on the wheel can be won');
+  }
+  r = await call(orders, 'GET', { query: { promo: '1' } }); assert.equal(r.status, 200); assert.equal(r.body.game.prizes.length, 6); assert.ok(!JSON.stringify(r.body).includes('weight'), 'Chances are never sent to the browser');
+  r = await call(orders, 'POST', { headers: web(1), body: { action: 'spin', email: 'not-an-email', consent: true } }); assert.equal(r.status, 400);
+  // Make every spin a 20% coupon so the flow can be checked exactly; a prize with chance 0 leaves the wheel.
+  r = await call(orders, 'POST', { headers: owner, body: { action: 'promo-save', enabled: true, validDays: 14, prizes: [{ id: 'p20', label: '20% off', type: 'percent', value: 20, weight: 5 }, { id: 'p50', label: '50% off', type: 'percent', value: 50, weight: 0 }] } }); assert.equal(r.status, 200);
+  r = await call(orders, 'GET', { query: { promo: '1' } }); assert.deepEqual(r.body.game.prizes.map(p => p.id), ['p20'], 'A prize nobody can win is not shown');
+  r = await call(orders, 'POST', { body: { action: 'promo-save', enabled: true, validDays: 14, prizes: [] } }); assert.equal(r.status, 401, 'Only the owner changes the game');
+  r = await call(orders, 'POST', { headers: web(1), body: { action: 'spin', email: 'Winner@Example.com', consent: true } }); assert.equal(r.status, 200); assert.match(r.body.code, /^TPT-[A-Z0-9]{6}$/);
+  const won = r.body.code;
+  r = await call(orders, 'POST', { headers: web(2), body: { action: 'spin', email: 'winner@example.com', consent: true } }); assert.equal(r.body.again, true); assert.equal(r.body.code, won, 'One spin per email: the same prize comes back');
+  r = await call(orders, 'POST', { headers: web(1), body: { action: 'coupon', code: won } }); assert.equal(r.body.coupon.value, 20);
+  r = await call(orders, 'POST', { headers: web(1), body: { action: 'coupon', code: 'NOPE-1234' } }); assert.equal(r.status, 400);
+  const twoSheets = [{ type: 'product', productId: 'PACK-GYM-MOTIVATION', variantId: 'REG', quantity: 2 }];
+  r = await call(orders, 'POST', { headers: web(1), body: { action: 'place', customer, items: twoSheets, coupon: won } }); assert.equal(r.status, 400, 'A game coupon only works with the email that won it');
+  r = await call(orders, 'POST', { headers: web(1), body: { action: 'place', customer: { ...customer, email: 'winner@example.com' }, items: twoSheets, coupon: won } });
+  assert.equal(r.status, 201); assert.equal(r.body.subtotal, 198); assert.equal(r.body.couponDiscount, 40, '20% of ₹198, rounded to the rupee');
+  const couponOrder = r.body.id; assert.match(sentMail.at(-1).html, new RegExp('Coupon ' + won));
+  r = await call(orders, 'POST', { headers: owner, body: { action: 'confirm', id: couponOrder, shipping: 40 } }); assert.equal(r.body.order.total, 198 - 40 + 40);
+  r = await call(orders, 'POST', { headers: web(1), body: { action: 'place', customer: { ...customer, email: 'winner@example.com' }, items: twoSheets, coupon: won } }); assert.equal(r.status, 400, 'A one-time coupon cannot be used twice');
+  r = await call(orders, 'POST', { headers: owner, body: { action: 'cancel', id: couponOrder } }); assert.equal(r.status, 200);
+  r = await call(orders, 'POST', { headers: web(1), body: { action: 'coupon', code: won } }); assert.equal(r.status, 200, 'Cancelling the order frees the coupon');
+  // Owner-made coupons: a public offer and a gift, plus the next-order rule.
+  r = await call(orders, 'POST', { headers: owner, body: { action: 'coupon-save', code: 'welcome10', type: 'percent', value: 10, maxUses: 0, public: true, note: 'Welcome offer' } }); assert.equal(r.body.coupon.code, 'WELCOME10');
+  r = await call(orders, 'POST', { headers: owner, body: { action: 'coupon-save', code: 'GIFT-ONE', type: 'gift', maxUses: 1 } }); assert.equal(r.status, 200);
+  r = await call(orders, 'POST', { headers: owner, body: { action: 'coupon-save', code: 'TOO-BIG', type: 'percent', value: 95 } }); assert.equal(r.status, 400);
+  r = await call(orders, 'GET', { query: { promo: '1' } }); assert.deepEqual(r.body.offers.map(o => o.code), ['WELCOME10'], 'Only coupons marked "show on website" are listed');
+  r = await call(orders, 'POST', { headers: web(3), body: { action: 'place', customer: { ...customer, email: 'gift@example.com' }, items: twoSheets, coupon: 'gift-one' } }); assert.equal(r.status, 201); assert.equal(r.body.couponDiscount, 0, 'A gift coupon changes no price');
+  await promo.saveCoupon(S.config(), { code: 'NEXT10', type: 'percent', value: 10, requiresPriorOrder: true });
+  r = await call(orders, 'POST', { headers: web(4), body: { action: 'place', customer: { ...customer, email: 'firsttime@example.com' }, items: twoSheets, coupon: 'NEXT10' } }); assert.equal(r.status, 400, 'A next-order coupon needs an earlier order');
+  r = await call(orders, 'POST', { headers: web(4), body: { action: 'place', customer: { ...customer, email: 'gift@example.com' }, items: twoSheets, coupon: 'NEXT10' } }); assert.equal(r.status, 201); assert.equal(r.body.couponDiscount, 20);
+  r = await call(orders, 'POST', { headers: owner, body: { action: 'promo' } }); assert.equal(r.body.plays, 1); assert.ok(r.body.coupons.length >= 4);
+  r = await call(orders, 'POST', { headers: owner, body: { action: 'coupon-delete', code: 'WELCOME10' } }); r = await call(orders, 'POST', { headers: web(1), body: { action: 'coupon', code: 'WELCOME10' } }); assert.equal(r.status, 400);
+  console.log('PASS: coupons and the Play & win game (weights, one spin per email, email-bound codes, next-order and gift rules), mail structure and SMTP dialogue, server-side pricing and bundle saving, owner-confirm-before-customer-email flow, payment QR email, link/owner access limits, manual orders, visitor emails and two-place inventory.');
 })().catch(e => { console.error(e); process.exitCode = 1; });

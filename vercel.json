@@ -34,6 +34,24 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/vendor/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
     }
   ],
   "buildCommand": "node scripts/build-seo.cjs",
@@ -44,5 +62,11 @@
       "maxDuration": 30,
       "includeFiles": "js/*.js"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/assets/(.*)\\.png",
+      "destination": "/assets/$1.webp"
+    }
+  ]
 }

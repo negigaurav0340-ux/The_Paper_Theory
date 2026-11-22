@@ -195,7 +195,7 @@
 
   // A fixed checklist from reviewing the storefront; it does not depend on the data above.
   $('checklist').innerHTML = [
-    ['Show the shipping charge up front', 'Below ₹699 the shop says shipping is “calculated at confirmation”. Pick a flat rate (for example one price for all of India) and show it in the bag, so the total is known before ordering.'],
+    ['Show the shipping charge up front', 'Below ₹599 the shop says shipping is “calculated at confirmation”. Pick a flat rate (for example one price for all of India) and show it in the bag, so the total is known before ordering.'],
     ['Done: dispatch time and damage policy are where buyers decide', 'The bag, every product window and every product page now say dispatch usually takes 2–4 business days and what to do if something arrives damaged.', true],
     ['Add real photos and first reviews', 'Photograph printed sheets in hand, on a laptop and on a bottle. Ask your first customers and friends who bought to leave a review with a photo; the review system is already built in.'],
     ['Answer new orders within the hour', 'Orders now reach your inbox with a confirm button. A fast payment email is the difference between a paid order and a forgotten one.'],

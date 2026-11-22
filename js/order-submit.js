@@ -33,9 +33,9 @@
       button.disabled = true; button.textContent = 'Placing your order…'; status.textContent = '';
       try {
         const detail = store.checkoutDetail(customer);
-        const result = await post({ action: 'place', customer, items, note: $('orderNote')?.value || '', website: $('orderWebsite')?.value || '', sessionId: read(sessionStorage, 'tpt-session-v2') || '', source: read(sessionStorage, 'tpt-source-v2') || 'direct' });
+        const result = await post({ action: 'place', customer, items, note: $('orderNote')?.value || '', website: $('orderWebsite')?.value || '', coupon: window.TPTCoupon?.current()?.code || '', sessionId: read(sessionStorage, 'tpt-session-v2') || '', source: read(sessionStorage, 'tpt-source-v2') || 'direct' });
         window.TPTAnalytics?.track('order_submitted', detail);
-        store.clearCart();
+        store.clearCart(); window.TPTCoupon?.clear();
         if ($('orderNote')) $('orderNote').value = '';
         $('orderSuccessId').textContent = result.id; $('orderSuccessEmail').textContent = customer.email;
         dialog.dataset.checkoutStep = 'done'; $('orderSuccess').hidden = false; $('orderSuccess').focus(); dialog.scrollTop = 0;

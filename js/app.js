@@ -135,8 +135,8 @@
     return `<article class="card ${category.includes('Holographic') ? 'holo-card' : ''}" data-id="${product.id}" data-variant-id="${variant?.id||''}">
       <div class="card-photo"><button class="image-button" data-view="${product.id}" aria-label="View ${product.name}">${imageMarkup(product, image)}</button><span class="badge ${category.includes('Holographic') ? 'holo' : ''}">${status}</span><button class="save ${favourites.has(product.id) ? 'saved' : ''}" data-save="${product.id}" aria-label="${favourites.has(product.id) ? 'Remove from' : 'Save to'} favourites">${favourites.has(product.id) ? '♥' : '♡'}</button></div>
       <div class="card-info"><p class="eyebrow">${product.theme} / ${product.id}</p><h3><button data-view="${product.id}">${product.name}</button></h3><p class="brief">${product.description}</p>
-      ${product.displayGallery?`<div class="magnet-carousel-controls" aria-label="Magnet display examples"><button type="button" data-gallery-step="-1" aria-label="Previous magnet example">←</button><span data-gallery-index>1 / ${product.images.length}</span><button type="button" data-gallery-step="1" aria-label="Next magnet example">→</button></div><p class="fine">Display examples · made with your photo · stand included</p>`:''}${product.designNames ? `<div class="magnet-carousel-controls"><button type="button" data-magnet-prev>←</button><span data-magnet-index>1 / ${product.images.length}</span><button type="button" data-magnet-next>→</button></div><select class="magnet-design" data-magnet-design aria-label="Magnet design">${product.designNames.map((name,i)=>`<option value="${i}">${name}</option>`).join('')}</select>` : ''}<div class="variant-controls"><label>Size<select data-size>${optionMarkup(sizes, variant?.size)}</select></label><label>Finish<select data-finish>${optionMarkup(finishes, variant?.finish)}</select></label></div>
-      ${canBuyDirectly(product)&&!product.requiresSelection?quantityMarkup():''}<div class="card-bottom"><strong data-price>${priceMarkup(variant?.price, product)}</strong><span>${product.status === 'soon' ? '<button class="add" data-custom="' + product.id + '">Ask about launch</button>' : product.requiresSelection ? '<button class="add" data-view="' + product.id + '">Choose codes</button>' : !canBuyDirectly(product) || variant?.price == null ? '<button class="add" data-custom="' + product.id + '">' + (product.status === 'enquire' ? 'Enquire' : 'Request quote') + '</button>' : '<button class="add" data-add="' + product.id + '">Add to bag</button>'}</span></div><small>${product.unit}</small><button type="button" class="review-link" data-product-review="${product.id}">Customer reviews</button></div></article>`;
+      ${product.displayGallery?`<div class="magnet-carousel-controls" aria-label="Product photos"><button type="button" data-gallery-step="-1" aria-label="Previous photo">←</button><span data-gallery-index>1 / ${product.images.length}</span><button type="button" data-gallery-step="1" aria-label="Next photo">→</button></div><p class="fine">${product.galleryNote || 'Display examples · made with your photo · stand included'}</p>`:''}${product.designNames ? `<div class="magnet-carousel-controls"><button type="button" data-magnet-prev>←</button><span data-magnet-index>1 / ${product.images.length}</span><button type="button" data-magnet-next>→</button></div><select class="magnet-design" data-magnet-design aria-label="Magnet design">${product.designNames.map((name,i)=>`<option value="${i}">${name}</option>`).join('')}</select>` : ''}<div class="variant-controls"><label>Size<select data-size>${optionMarkup(sizes, variant?.size)}</select></label><label>Finish<select data-finish>${optionMarkup(finishes, variant?.finish)}</select></label></div>
+      ${canBuyDirectly(product)&&!product.requiresSelection?quantityMarkup():''}<div class="card-bottom"><strong data-price>${priceMarkup(variant?.price, product)}</strong><span>${product.status === 'soon' ? '<button class="add" data-custom="' + product.id + '">Ask about launch</button>' : product.requiresSelection ? '<button class="add" data-view="' + product.id + '">Choose codes</button>' : !canBuyDirectly(product) || variant?.price == null ? '<button class="add" data-custom="' + product.id + '">' + (product.status === 'enquire' ? 'Enquire' : product.customType ? 'Personalise' : 'Request quote') + '</button>' : '<button class="add" data-add="' + product.id + '">Add to bag</button>'}</span></div><small>${product.unit}</small><button type="button" class="review-link" data-product-review="${product.id}">Customer reviews</button></div></article>`;
   }
   function renderProducts() {
     const list = filteredProducts(); grid.innerHTML = list.map(cardMarkup).join('');
@@ -174,7 +174,7 @@
     window.TPTAnalytics?.track('add_to_cart', { productId: product.id, variantId: variant.id, itemCount:quantity, value:(variant.price||0)*quantity });
   }
   function routeCustom(product, design = '') {
-    $('#customType').value = product.categories[0]; updateCustomSelectors();
+    $('#customType').value = product.customType || product.categories[0]; updateCustomSelectors();
     $('#customName').value = design ? `${product.name} · ${design}` : product.name; location.hash = 'custom'; toast('Tell us how you want this piece made');
   }
   grid.addEventListener('click',event=>{const arrow=event.target.closest('[data-gallery-step]');if(!arrow)return;const card=arrow.closest('.card'),product=byId(card.dataset.id);if(!product?.displayGallery)return;const index=(Number(card.dataset.galleryIndex||0)+Number(arrow.dataset.galleryStep)+product.images.length)%product.images.length;card.dataset.galleryIndex=String(index);card.querySelector('.card-photo img').src=fastImage(product.images[index]);card.querySelector('[data-gallery-index]').textContent=`${index+1} / ${product.images.length}`;});
@@ -219,7 +219,7 @@
       selected ||= product.variants[0];
       dialog.dataset.variantId=selected.id;syncPurchaseCounters();
       $('#detailSize').value = selected.size; $('#detailFinish').value = selected.finish; $('#detailPrice').innerHTML = priceMarkup(selected.price, product); dialog.querySelector('.detail-media')?.classList.toggle('holo-selected', String(selected.finish).startsWith('Holographic'));
-      $('#detailAction').innerHTML = product.status === 'soon' ? '<button class="add" id="detailCustom">Ask about launch</button>' : !canBuyDirectly(product) || selected.price == null ? `<button class="add" id="detailCustom">${product.status === 'enquire' ? 'Enquire' : 'Request quote'}</button>` : '<span class="detail-purchase"><button class="add" id="detailBuy">Buy now</button><button class="add secondary-add" id="detailAdd">Add to bag</button></span>';
+      $('#detailAction').innerHTML = product.status === 'soon' ? '<button class="add" id="detailCustom">Ask about launch</button>' : !canBuyDirectly(product) || selected.price == null ? `<button class="add" id="detailCustom">${product.status === 'enquire' ? 'Enquire' : product.customType ? 'Personalise' : 'Request quote'}</button>` : '<span class="detail-purchase"><button class="add" id="detailBuy">Buy now</button><button class="add secondary-add" id="detailAdd">Add to bag</button></span>';
       const photo = dialog.querySelector('.detail-main'); if (photo && selected.image && !product.designNames && !product.displayGallery) photo.src = fastImage(selected.image);
       const checkedSelection = () => {
         if (product.requiresUpload) { const link = $('#detailArtwork')?.value.trim(); if (!link || !/^https?:\/\//i.test(link)) { toast('Add a shareable artwork link, or use the custom request form'); return null; } return `Artwork: ${link}`; }
@@ -258,10 +258,13 @@
     const freeShipping = $('#customerCountry').value==='India'&&subtotal >= catalogue.freeShippingThreshold;
     $('#cartTotal').textContent = money(gross);
     $('#bundleRow').hidden = !deal.discount; $('#bundleSaving').textContent = '−' + money(deal.discount);
+    // A coupon takes its percentage off the priced items after the bundle saving; the server works out the same figure when the order is placed.
+    const coupon = window.TPTCoupon?.current() || null, couponOff = coupon?.type === 'percent' ? Math.min(subtotal, Math.round(subtotal * coupon.value / 100)) : 0;
+    $('#couponRow').hidden = !coupon; if (coupon) { $('#couponLabel').textContent = `Coupon ${coupon.code} · ${coupon.label}`; $('#couponSaving').textContent = coupon.type === 'gift' ? 'Included' : '−' + money(couponOff); }
     $('#bundleNote').textContent = !offer || !deal.eligible ? '' : deal.toNext ? `Add ${deal.toNext} more ₹${offer.eligiblePrice} sheet${deal.toNext === 1 ? '' : 's'} to get ${offer.label.toLowerCase()}.` : `${offer.label}: applied to your bag.`;
     $('#shippingStatus').textContent = freeShipping ? 'FREE' : 'Calculated at confirmation';
     $('#shippingNote').textContent = $('#customerCountry').value!=='India'?'International availability and shipping are confirmed separately before payment.':freeShipping ? `You unlocked free shipping on product subtotals of ₹${catalogue.freeShippingThreshold}.` : `Add ${money(catalogue.freeShippingThreshold - subtotal)} more for free shipping. Otherwise shipping is calculated from your PIN code at order confirmation.`;
-    $('#payableRow').hidden = !(freeShipping || deal.discount); $('#payableRow span').textContent = freeShipping ? 'Payable product total' : 'Product total before shipping'; $('#payableTotal').textContent = money(subtotal);
+    $('#payableRow').hidden = !(freeShipping || deal.discount || coupon); $('#payableRow span').textContent = freeShipping ? 'Payable product total' : 'Product total before shipping'; $('#payableTotal').textContent = money(subtotal - couponOff);
     $('#downloadPdf').disabled = cart.length === 0; $('#continueWa').setAttribute('aria-disabled', cart.length === 0); $('#continueWa').href = buildWhatsApp();
   }
   function updateCartCount() { cart=window.TPTCartUtils.normalize(cart,products);const count=cart.reduce((sum,item)=>sum+item.quantity,0);$('#cartCount').textContent=count;if($('#checkoutNext'))$('#checkoutNext').disabled=count===0;if(!count){$('#purchaseFeedback').textContent='';$('#openCart').classList.remove('bag-updated');} }
@@ -281,6 +284,7 @@
     });
     const subtotal = cart.reduce((sum, item) => { if (item.type !== 'product') return sum; const product = byId(item.productId), variant = product?.variants.find(v => v.id === item.variantId); return sum + (variant?.price || 0) * item.quantity; }, 0);
     const deal = bundleDeal(); if (deal.discount) lines.push(`Bundle saving (${catalogue.bundleOffer.label}): −${money(deal.discount)}`);
+    const coupon = window.TPTCoupon?.current(); if (coupon) lines.push(`Coupon: ${coupon.code} (${coupon.label})`);
     const customer = collectCustomer();
     const address = [customer.house, customer.street, customer.landmark, customer.city, customer.district, customer.state, customer.pin, customer.country].filter(Boolean).join(', ');
     if (customer.name || address) lines.push('', `Delivery: ${customer.name || ''}${customer.phone ? ` · ${customer.phone}` : ''}`, address);
@@ -289,7 +293,7 @@
     return `https://wa.me/${catalogue.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
   }
 
-  const customTypes = ['Matte Stickers','Glossy / Regular Stickers','Holographic Stickers','Suncatcher Stickers','Memoroids','Polaroids','Fridge Magnets','Acrylic Posters','Light Boxes','Shadow Boxes','Custom Packages / Bundles','Customer artwork sticker sheet'];
+  const customTypes = ['Name & occasion stickers','Matte Stickers','Glossy / Regular Stickers','Holographic Stickers','Suncatcher Stickers','Memoroids','Polaroids','Fridge Magnets','Acrylic Posters','Light Boxes','Shadow Boxes','Custom Packages / Bundles','Customer artwork sticker sheet'];
   $('#customType').innerHTML = customTypes.map(type => `<option>${type}</option>`).join('');
   function updateCustomSelectors() {
     const type = $('#customType').value; let sizes = ['1 inch','2 inches','3 inches','4 inches'], finishes = ['Matte'];
@@ -299,10 +303,13 @@
     if (type === 'Customer artwork sticker sheet') { sizes = ['16 stickers · 4 × 4 · 1 inch sheet','12 stickers · 3 × 4 · 2 inches sheet','6 stickers · 2 × 3 · 3 inches sheet']; finishes = ['Regular laminated · supplied artwork']; }
     if (type === 'Fridge Magnets') { sizes = ['3 × 4 inches','4 × 5 inches']; finishes = ['Plain','Bubble']; }
     if (type === 'Acrylic Posters') { sizes = ['A4 · 210 × 297 mm']; finishes = ['Acrylic']; }
-    if (type === 'Light Boxes') { sizes = ['A4 · 210 × 297 mm']; finishes = ['Eren · Colour-changing','Goku · Colour-changing','Luffy · Colour-changing']; }
+    if (type === 'Light Boxes') { sizes = ['A4 · 210 × 297 mm']; finishes = ['Eren · Colour-changing','Goku · Colour-changing','Luffy · Colour-changing','Ram Mandir Waterfall · Colour-changing','Jai Shri Ram Mandir · Colour-changing']; }
     if (['Memoroids','Polaroids'].includes(type)) { sizes = ['Pack of 6','Pack of 12']; finishes = ['Photo prints']; }
     if (type === 'Shadow Boxes') { sizes = ['10 × 4 inches','8 × 8 inches','10 × 8 inches']; finishes = ['Layered shadow box · coming soon']; }
     if (type === 'Custom Packages / Bundles') { sizes = ['To discuss']; finishes = ['To discuss']; }
+    if (type === 'Name & occasion stickers') { sizes = ['2 inches','3 inches','4 inches','To discuss']; finishes = ['Regular laminated','Holographic','To discuss']; }
+    $('#customQtyLabel').textContent = type === 'Name & occasion stickers' ? 'A4 sheets (₹99 each)' : 'Quantity';
+    $('#customNotes').placeholder = type === 'Name & occasion stickers' ? 'Name, age or message, theme or colours, and the date you need them by…' : 'Colours, design details, desired contents and quantities…';
     $('#customSize').innerHTML = sizes.map(size => `<option>${size}</option>`).join(''); $('#customFinish').innerHTML = finishes.map(finish => `<option>${finish}</option>`).join('');
   }
   $('#customType').addEventListener('change', updateCustomSelectors); updateCustomSelectors();
@@ -316,10 +323,13 @@
   $('#removeUpload').addEventListener('click', () => { selectedUpload = null; $('#customFile').value = ''; $('#uploadPreview').hidden = true; $('#uploadStatus').textContent = 'Reference removed.'; });
   $('#customForm').addEventListener('submit', event => {
     event.preventDefault(); const drive = $('#customDrive').value.trim();
-    if (!drive && !selectedUpload) { $('#uploadStatus').textContent = 'Add a Drive link or choose a reference file.'; return; }
+    // Name and occasion stickers are designed by the shop, so a written brief is enough; other custom work needs a reference.
+    const nameOrder = $('#customType').value === 'Name & occasion stickers';
+    if (!drive && !selectedUpload && !(nameOrder && $('#customNotes').value.trim().length >= 5)) { $('#uploadStatus').textContent = nameOrder ? 'Tell us the name, message and theme in the notes box.' : 'Add a Drive link or choose a reference file.'; return; }
     if ($('#customType').value === 'Customer artwork sticker sheet') { const product = byId('PACK-UPLOAD'); const variant = product.variants.find(v => v.size === $('#customSize').value); addProduct(product, variant, Number($('#customQty').value), drive ? `Artwork: ${drive}` : `Original artwork to share: ${selectedUpload.name}`); }
+    else if (nameOrder && byId('CUS-001')?.variants[0]?.price != null) { const product = byId('CUS-001'); addProduct(product, product.variants[0], Number($('#customQty').value), [`Sticker size: ${$('#customSize').value}`, `Finish: ${$('#customFinish').value}`, `Brief: ${$('#customNotes').value.trim()}`, drive && `Reference: ${drive}`, selectedUpload && `Reference file to share: ${selectedUpload.name}`].filter(Boolean).join(' · ')); }
     else cart.push({ type: 'custom', key: `custom-${Date.now()}`, productType: $('#customType').value, size: $('#customSize').value, finish: $('#customFinish').value, name: $('#customName').value.trim(), quantity: Number($('#customQty').value), drive, notes: $('#customNotes').value.trim(), fileName: selectedUpload?.name || '', preview: selectedUpload?.data || null });
-    saveState(); updateCartCount(); event.target.reset(); selectedUpload = null; $('#uploadPreview').hidden = true; updateCustomSelectors(); $('#uploadStatus').textContent = 'Custom request added to your bag. Original files still need to be shared through Drive or WhatsApp.'; toast('Custom request added to your bag');
+    saveState(); updateCartCount(); event.target.reset(); selectedUpload = null; $('#uploadPreview').hidden = true; updateCustomSelectors(); $('#uploadStatus').textContent = nameOrder ? 'Added to your bag at ₹99 per A4 sheet. Place the order and we will send a design preview before printing.' : 'Custom request added to your bag. Original files still need to be shared through Drive or WhatsApp.'; toast('Custom request added to your bag');
   });
   function collectCustomer() {
     return {

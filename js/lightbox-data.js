@@ -26,7 +26,10 @@
 
   const lightBoxDesigns = [
     { id: 'LIT-GOKU', name: 'Goku · A4 Anime Light Box', theme: 'Dragon Ball', slug: 'goku' },
-    { id: 'LIT-LUFFY', name: 'Luffy · A4 Anime Light Box', theme: 'One Piece', slug: 'luffy' }
+    { id: 'LIT-LUFFY', name: 'Luffy · A4 Anime Light Box', theme: 'One Piece', slug: 'luffy' },
+    // Devotional designs. Photographed from the real pieces, light off and light on.
+    { id: 'LIT-RAM-WATERFALL', name: 'Ram Mandir Waterfall · A4 Light Box', theme: 'Devotional', slug: 'ram-mandir-waterfall', video: '', description: 'The mandir above a waterfall by day. Switch the light on and Shri Ram appears in the sky behind it. An A4 display with built-in colour-changing lighting and remote controller included.' },
+    { id: 'LIT-RAM-JAI', name: 'Jai Shri Ram Mandir · A4 Light Box', theme: 'Devotional', slug: 'ram-mandir-jai-shri-ram', video: '', description: 'The mandir and its steps by day, with जय श्री राम at the entrance. Switch the light on and Shri Ram appears beside the shikhara. An A4 display with built-in colour-changing lighting and remote controller included.' }
   ];
   lightBoxDesigns.forEach(item => {
     if (catalogue.products.some(existing => existing.id === item.id)) return;
@@ -35,6 +38,8 @@
       id: item.id,
       name: item.name,
       theme: item.theme,
+      ...(item.description ? { description: item.description } : {}),
+      ...('video' in item ? { video: item.video } : {}),
       images: [`assets/lightbox/lightbox-${item.slug}-on.webp`, `assets/lightbox/lightbox-${item.slug}-off.webp`],
       variants: [{ id: `${item.id}-A4`, size: 'A4 · 210 × 297 mm', finish: `${item.name.split(' · ')[0]} · Colour-changing`, price: 999, image: `assets/lightbox/lightbox-${item.slug}-on.webp` }]
     });

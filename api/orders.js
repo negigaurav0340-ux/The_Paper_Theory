@@ -1,6 +1,7 @@
 'use strict';
 // Orders, visitor emails (leads) and payment settings.
-//   Public:  POST {action:'place'} places an order · POST {action:'subscribe'} saves a newsletter email.
+//   Public:  POST {action:'place'} places an order · POST {action:'subscribe'} saves a newsletter email ·
+//            GET ?promo=1 lists the game prizes and public coupons · POST {action:'spin'} plays · POST {action:'coupon'} checks a code.
 //   Owner:   x-catalogue-secret header (CATALOGUE_ADMIN_PASSWORD) unlocks everything.
 //   Email link: {id, key} unlocks one order only, so the alert email can open it without the password.
 const crypto = require('node:crypto');
@@ -9,6 +10,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const S = require('../server/store.cjs');
 const mail = require('../server/order-emails.cjs');
+const promo = require('../server/promo.cjs');
 const { bundle } = require('../js/cart-utils.js');
 
 const ORDERS = 'tpt:orders:v1', INDEX = 'tpt:order-index:v1', LEADS = 'tpt:leads:v1', SETTINGS = 'tpt:shop-settings:v1', EVENTS = 'tpt:events:v1';
@@ -16,7 +18,7 @@ const STATUSES = ['new', 'awaiting_payment', 'paid', 'shipped', 'delivered', 'ca
 const fail = (status, message) => Object.assign(Error(message), { status });
 
 /* ---------- Catalogue prices (server-side check so a tampered browser cannot set its own price) ---------- */
-let catalogue, freeShippingFrom = 699, bundleOffer = null;
+let catalogue, freeShippingFrom = 599, bundleOffer = null;
 function prices() {
   if (catalogue) return catalogue;
   catalogue = new Map();
@@ -79,7 +81,9 @@ function totals(order) {
   const deal = order.origin === 'website' ? bundle(order.items, bundleOffer) : { discount: 0 };
   order.discount = deal.discount; order.discountLabel = deal.discount ? bundleOffer.label : '';
   order.unverified = order.items.some(item => !item.verified);
-  order.total = order.shipping == null ? null : Math.max(0, Math.round((order.subtotal - order.discount + (order.adjustment || 0) + order.shipping) * 100) / 100);
+  // A coupon takes its percentage off the priced items after the bundle saving. It never reduces shipping or a custom quote.
+  order.couponDiscount = promo.discountFor(order.coupon, order.subtotal - order.discount);
+  order.total = order.shipping == null ? null : Math.max(0, Math.round((order.subtotal - order.discount - order.couponDiscount + (order.adjustment || 0) + order.shipping) * 100) / 100);
   return order;
 }
 
@@ -139,17 +143,24 @@ async function place(req, input, cfg) {
   const customer = cleanCustomer(input.customer), items = cleanItems(input.items, false);
   if (!await S.withinLimit(cfg, 'order:' + S.clientKey(req, cfg.password), 8, 86400)) throw fail(429, 'Too many orders from this connection today. Please message us on WhatsApp.');
   if (!await S.withinLimit(cfg, 'orders-all', 400, 86400)) throw fail(429, 'Ordering is briefly paused. Please message us on WhatsApp.');
+  // A coupon is checked again here, against the email on the order, whatever the browser showed.
+  let coupon = null;
+  if (input.coupon) {
+    const [lead] = await S.redis(cfg, [['HGET', LEADS, customer.email]]);
+    coupon = promo.summary(await promo.validate(cfg, input.coupon, { email: customer.email, priorOrders: parse(lead)?.orders || 0, strict: true }));
+  }
   const now = new Date().toISOString();
-  const order = totals({ id: newId(), createdAt: now, updatedAt: now, status: 'new', origin: 'website', customer, items, note: S.text(input.note, 1000), ownerNote: '', adjustment: 0, shipping: null, history: [{ at: now, action: 'placed' }], emails: {}, sessionId: /^[-\w]{8,80}$/.test(input.sessionId || '') ? input.sessionId : '', trafficSource: S.text(input.source, 80) });
+  const order = totals({ id: newId(), createdAt: now, updatedAt: now, status: 'new', origin: 'website', customer, items, note: S.text(input.note, 1000), ownerNote: '', adjustment: 0, shipping: null, ...(coupon ? { coupon } : {}), history: [{ at: now, action: 'placed' }], emails: {}, sessionId: /^[-\w]{8,80}$/.test(input.sessionId || '') ? input.sessionId : '', trafficSource: S.text(input.source, 80) });
   // Free domestic shipping above the published threshold is known immediately; anything else is set at confirmation.
   if (customer.country === 'India' && order.subtotal - order.discount >= freeShippingFrom && order.items.every(i => i.lineTotal != null)) { order.shipping = 0; totals(order); }
   await saveOrder(cfg, order);
+  if (coupon) await promo.adjustUse(cfg, coupon.code, 1);
   await saveLead(cfg, customer.email, { type: 'customer', source: order.trafficSource, name: customer.name, city: customer.city, order: true, subscribed: input.subscribe === true });
   const link = `${S.siteUrl(req)}/orders.html#o=${order.id}&k=${S.sign(cfg.password, 'order:' + order.id)}`;
   const sent = await S.sendMail({ to: S.mailConfig()?.alert, replyTo: customer.email, ...mail.ownerAlert(order, link) });
   order.emails.ownerAlert = sent.ok ? 'sent' : 'failed: ' + sent.error;
   await saveOrder(cfg, order);
-  return { ok: true, id: order.id, subtotal: order.subtotal, discount: order.discount, shipping: order.shipping, total: order.total };
+  return { ok: true, id: order.id, subtotal: order.subtotal, discount: order.discount, couponDiscount: order.couponDiscount, shipping: order.shipping, total: order.total };
 }
 
 async function subscribe(req, input, cfg) {
@@ -215,6 +226,7 @@ async function cancel(input, cfg) {
   const order = await loadOrder(cfg, input.id);
   if (['cancelled', 'delivered'].includes(order.status)) throw fail(409, 'This order is already ' + order.status + '.');
   order.status = 'cancelled'; order.cancelReason = S.text(input.reason, 500);
+  if (order.coupon && !order.couponReleased) { order.couponReleased = true; await promo.adjustUse(cfg, order.coupon.code, -1); } // the code can be used again
   stamp(order, 'cancelled', order.cancelReason);
   const sent = input.notify === true ? await notifyCustomer(cfg, order, mail.customerCancelled(order), 'cancelled') : { ok: false, error: 'not requested' };
   await saveOrder(cfg, order);
@@ -291,6 +303,7 @@ module.exports = async function handler(req, res) {
   if (!cfg) return res.status(503).json({ error: 'Online ordering is not set up yet. Please order on WhatsApp.' });
   try {
     if (req.method === 'GET') {
+      if (req.query?.promo) return res.status(200).json(await promo.publicView(cfg));
       ownerOnly(await access(req, {}, cfg));
       return res.status(200).json(await listAll(cfg));
     }
@@ -298,6 +311,12 @@ module.exports = async function handler(req, res) {
     const input = S.body(req);
     if (input.action === 'place') return res.status(201).json(await place(req, input, cfg));
     if (input.action === 'subscribe') return res.status(201).json(await subscribe(req, input, cfg));
+    if (input.action === 'spin') return res.status(200).json(await promo.spin(req, input, cfg, saveLead));
+    if (input.action === 'coupon') {
+      if (!S.sameOrigin(req)) throw fail(403, 'Use coupons on this website.');
+      if (!await S.withinLimit(cfg, 'coupon:' + S.clientKey(req, cfg.password), 30, 3600)) throw fail(429, 'Too many attempts. Try again in an hour.');
+      return res.status(200).json({ coupon: promo.summary(await promo.validate(cfg, input.code)) });
+    }
     const level = await access(req, input, cfg);
     switch (input.action) {
       case 'get': { const order = await loadOrder(cfg, input.id), settings = await loadSettings(cfg); return res.status(200).json({ order, payment: { hasQr: Boolean(settings.qr), upiId: settings.upiId }, mail: { configured: Boolean(S.mailConfig()) } }); }
@@ -310,6 +329,10 @@ module.exports = async function handler(req, res) {
       case 'create': ownerOnly(level); return res.status(201).json(await create(input, cfg));
       case 'delete': ownerOnly(level); return res.status(200).json(await remove(input, cfg));
       case 'settings': ownerOnly(level); return res.status(200).json(await saveSettings(input, cfg));
+      case 'promo': ownerOnly(level); return res.status(200).json(await promo.ownerView(cfg));
+      case 'promo-save': ownerOnly(level); return res.status(200).json(await promo.savePromo(cfg, input));
+      case 'coupon-save': ownerOnly(level); return res.status(200).json(await promo.saveCoupon(cfg, input));
+      case 'coupon-delete': ownerOnly(level); return res.status(200).json(await promo.deleteCoupon(cfg, input));
       case 'test-email': ownerOnly(level); return res.status(200).json({ mail: await S.sendMail({ to: S.mailConfig()?.alert, ...mail.testEmail() }) });
       default: return res.status(400).json({ error: 'Unknown action' });
     }

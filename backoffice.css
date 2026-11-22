@@ -147,3 +147,7 @@ code{background:#eae6da;padding:1px 6px;border-radius:5px;font-size:13px}
 .mode{display:inline-block;padding:3px 10px;border-radius:999px;background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:800}.mode.live{background:var(--green-soft);color:var(--green)}
 details.more>summary{cursor:pointer;font-weight:800;padding:4px 0}
 @media(max-width:860px){.split{grid-template-columns:1fr}}
+
+/* Coupons & game tab */
+.check{display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:600}.check input{width:auto;min-height:0}
+.pill.ok{background:#dcefe3;color:#1f6b45}.card .footnote{margin-top:10px}

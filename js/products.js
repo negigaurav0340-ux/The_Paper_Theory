@@ -2,7 +2,7 @@ window.CATALOGUE = {
   "brand": "The Paper Theory",
   "whatsapp": "918219578050",
   "instagram": "https://instagram.com/thepapertheory.in",
-  "shipping": "Free shipping on product subtotals of ₹699 or more. Below ₹699, shipping is calculated at order confirmation using the delivery PIN code.",
+  "shipping": "Free shipping on product subtotals of ₹599 or more. Below ₹599, shipping is calculated at order confirmation using the delivery PIN code.",
   "pricesProvisional": false,
   "categories": [
     "All",
@@ -880,7 +880,7 @@ window.CATALOGUE = {
       "theme": "Original Design Preview",
       "description": "A preview of celestial, floral and koi-inspired circular suncatchers. Final available designs are shared before your order.",
       "images": [
-        "assets/products/suncatcher-design-collection.png"
+        "assets/products/suncatcher-design-collection.webp"
       ],
       "variants": [
         {
@@ -888,21 +888,21 @@ window.CATALOGUE = {
           "size": "3 inches",
           "finish": "Prismatic window film",
           "price": 299,
-          "image": "assets/products/suncatcher-design-collection.png"
+          "image": "assets/products/suncatcher-design-collection.webp"
         },
         {
           "id": "C-4",
           "size": "4 inches",
           "finish": "Prismatic window film",
           "price": 399,
-          "image": "assets/products/suncatcher-design-collection.png"
+          "image": "assets/products/suncatcher-design-collection.webp"
         },
         {
           "id": "C-5",
           "size": "5 inches",
           "finish": "Prismatic window film",
           "price": 599,
-          "image": "assets/products/suncatcher-design-collection.png"
+          "image": "assets/products/suncatcher-design-collection.webp"
         }
       ],
       "unit": "1 circular suncatcher",
@@ -921,7 +921,7 @@ window.CATALOGUE = {
       "theme": "Heart · Cloud · Diamond · Star",
       "description": "Choose four of one shape, or the mixed combo with one Heart, one Cloud, one Diamond and one Star.",
       "images": [
-        "assets/products/suncatcher-design-collection.png"
+        "assets/products/suncatcher-design-collection.webp"
       ],
       "variants": [
         {
@@ -929,35 +929,35 @@ window.CATALOGUE = {
           "size": "4-piece pack",
           "finish": "Heart",
           "price": 99,
-          "image": "assets/products/suncatcher-design-collection.png"
+          "image": "assets/products/suncatcher-design-collection.webp"
         },
         {
           "id": "SH-CLOUD",
           "size": "4-piece pack",
           "finish": "Cloud",
           "price": 99,
-          "image": "assets/products/suncatcher-design-collection.png"
+          "image": "assets/products/suncatcher-design-collection.webp"
         },
         {
           "id": "SH-DIAMOND",
           "size": "4-piece pack",
           "finish": "Diamond",
           "price": 99,
-          "image": "assets/products/suncatcher-design-collection.png"
+          "image": "assets/products/suncatcher-design-collection.webp"
         },
         {
           "id": "SH-STAR",
           "size": "4-piece pack",
           "finish": "Star",
           "price": 99,
-          "image": "assets/products/suncatcher-design-collection.png"
+          "image": "assets/products/suncatcher-design-collection.webp"
         },
         {
           "id": "SH-MIX",
           "size": "4-piece combo",
           "finish": "1 each · Heart, Cloud, Diamond, Star",
           "price": 99,
-          "image": "assets/products/suncatcher-design-collection.png"
+          "image": "assets/products/suncatcher-design-collection.webp"
         }
       ],
       "unit": "4 shaped suncatchers",
@@ -1031,7 +1031,7 @@ window.CATALOGUE = {
       "theme": "Anime",
       "description": "A4 acrylic display art with magnets fitted at the back for mounting on suitable magnetic metal surfaces. Price shown is per piece.",
       "images": [
-        "assets/products/acrylic-magnetic-display-mockup.png",
+        "assets/products/acrylic-magnetic-display-mockup.webp",
         "assets/products/anime-collage.jpg"
       ],
       "video": "assets/videos/anime-collage.mp4",
@@ -1041,7 +1041,7 @@ window.CATALOGUE = {
           "size": "A4 · 210 × 297 mm",
           "finish": "Acrylic",
           "price": 399,
-          "image": "assets/products/acrylic-magnetic-display-mockup.png"
+          "image": "assets/products/acrylic-magnetic-display-mockup.webp"
         }
       ],
       "unit": "1 acrylic poster",
@@ -1059,7 +1059,7 @@ window.CATALOGUE = {
       "theme": "Dragon Ball",
       "description": "A4 acrylic display art with magnets fitted at the back for mounting on suitable magnetic metal surfaces. Price shown is per piece.",
       "images": [
-        "assets/products/acrylic-magnetic-display-mockup.png",
+        "assets/products/acrylic-magnetic-display-mockup.webp",
         "assets/products/dragon-ball-transformations.jpg"
       ],
       "video": "assets/videos/dragon-ball-transformations.mp4",
@@ -1069,7 +1069,7 @@ window.CATALOGUE = {
           "size": "A4 · 210 × 297 mm",
           "finish": "Acrylic",
           "price": 399,
-          "image": "assets/products/acrylic-magnetic-display-mockup.png"
+          "image": "assets/products/acrylic-magnetic-display-mockup.webp"
         }
       ],
       "unit": "1 acrylic poster",
@@ -1113,7 +1113,7 @@ window.CATALOGUE = {
       "theme": "Your Photos",
       "description": "Tiny memory prints made for desks, journals, gifting and display. Choose a set of 6 or 12 and share your favourite photos.",
       "images": [
-        "assets/products/memoroids-display-mockup.png"
+        "assets/products/memoroids-display-mockup.webp"
       ],
       "variants": [
         {
@@ -1121,14 +1121,14 @@ window.CATALOGUE = {
           "size": "Pack of 6",
           "finish": "Memoroid prints",
           "price": 99,
-          "image": "assets/products/memoroids-display-mockup.png"
+          "image": "assets/products/memoroids-display-mockup.webp"
         },
         {
           "id": "MEM-12",
           "size": "Pack of 12",
           "finish": "Memoroid prints",
           "price": 179,
-          "image": "assets/products/memoroids-display-mockup.png"
+          "image": "assets/products/memoroids-display-mockup.webp"
         }
       ],
       "unit": "1 print pack",
@@ -1145,7 +1145,7 @@ window.CATALOGUE = {
       "theme": "Original Concept",
       "description": "Three layered paper formats are in development. The shown artwork is an AI-generated concept preview; final designs and build details will be shared before launch.",
       "images": [
-        "assets/products/shadow-box-trio-concept.png"
+        "assets/products/shadow-box-trio-concept.webp"
       ],
       "variants": [
         {
@@ -1153,21 +1153,21 @@ window.CATALOGUE = {
           "size": "10 × 4 inches",
           "finish": "Layered shadow box",
           "price": 899,
-          "image": "assets/products/shadow-box-trio-concept.png"
+          "image": "assets/products/shadow-box-trio-concept.webp"
         },
         {
           "id": "SHA-88",
           "size": "8 × 8 inches",
           "finish": "Layered shadow box",
           "price": 1399,
-          "image": "assets/products/shadow-box-trio-concept.png"
+          "image": "assets/products/shadow-box-trio-concept.webp"
         },
         {
           "id": "SHA-108",
           "size": "10 × 8 inches",
           "finish": "Layered shadow box",
           "price": null,
-          "image": "assets/products/shadow-box-trio-concept.png"
+          "image": "assets/products/shadow-box-trio-concept.webp"
         }
       ],
       "unit": "1 shadow box · launch enquiry",
@@ -1751,9 +1751,37 @@ window.CATALOGUE = {
         "12 separately cut stickers",
         "Regular ₹99 · Holographic ₹199"
       ]
+    },
+    {
+      "id": "CUS-001",
+      "name": "Custom Name Stickers · Birthdays & Return Gifts",
+      "categories": [
+        "Custom Packages / Bundles"
+      ],
+      "theme": "Made to order",
+      "description": "Stickers designed around a name and an occasion: birthday thank-you stickers, return-gift labels and party favours. ₹99 per A4 sheet, with as many stickers as fit on the sheet at the size you choose. Tell us the name, the age or message, and the theme; we send a design preview before anything is printed.",
+      "images": [
+        "assets/products/custom-name-stickers-1.webp",
+        "assets/products/custom-name-stickers-2.webp"
+      ],
+      "displayGallery": true,
+      "galleryNote": "Photos of a real order · your name and theme go here",
+      "variants": [
+        {
+          "id": "A4",
+          "size": "1 A4 sheet · as many stickers as fit",
+          "finish": "Cut to shape",
+          "price": 99
+        }
+      ],
+      "unit": "1 A4 sheet",
+      "status": "order",
+      "customType": "Name & occasion stickers",
+      "application": "Share the name, message, theme, sticker size, number of sheets and the date you need them by in the custom form. Printing starts after you approve the preview.",
+      "care": "Wipe clean gently. Avoid prolonged heat and aggressive abrasion."
     }
   ],
-  "freeShippingThreshold": 699,
+  "freeShippingThreshold": 599,
   "stickerPricing": {
     "presetRegular": 99,
     "presetHolographic": 149,

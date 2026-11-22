@@ -19,10 +19,10 @@
 
 ## Shipping and service policies
 
-- Shipping charge below ₹699 and courier partners. Free shipping at ₹699 is already configured.
+- Shipping charge below ₹599 and courier partners. Free shipping at ₹599 is already configured.
 - Production time for stocked and customised products.
 - Dispatch estimates and delivery estimates.
 - Damage-reporting window and resolution policy.
 - Cancellation, exchange and return policies.
 
-The website calculates free-shipping eligibility from the product subtotal; shipping below ₹699, custom quotes and timing are confirmed in the order conversation. It makes no delivery guarantee.
+The website calculates free-shipping eligibility from the product subtotal; shipping below ₹599, custom quotes and timing are confirmed in the order conversation. It makes no delivery guarantee.

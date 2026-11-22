@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Orders · The Paper Theory</title><link rel="icon" href="assets/logo.jpg"><link rel="stylesheet" href="backoffice.css"><script defer src="js/backoffice.js"></script><script defer src="js/orders-panel.js"></script></head>
+<html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Orders · The Paper Theory</title><link rel="icon" href="assets/logo.jpg"><link rel="stylesheet" href="backoffice.css"><script defer src="js/backoffice.js"></script><script defer src="js/orders-panel.js"></script><script defer src="js/promo-admin.js"></script></head>
 <body>
 <header class="bo-header"><a class="bo-brand" href="index.html"><img src="assets/logo.jpg" alt="" width="34" height="34">THE PAPER THEORY</a><nav class="bo-nav" aria-label="Owner tools"><a href="orders.html" aria-current="page">Orders</a><a href="inventory.html">Inventory</a><a href="admin.html">Analytics</a><a href="owner.html">Store editor</a></nav></header>
 <main>
@@ -15,7 +15,7 @@
 <div id="app" hidden>
 <div class="kpis"><div class="kpi hot"><span>Need your reply</span><strong id="kNew">0</strong><small>New orders to confirm</small></div><div class="kpi"><span>Awaiting payment</span><strong id="kAwait">0</strong><small id="kAwaitValue"></small></div><div class="kpi"><span>Paid, to ship</span><strong id="kPaid">0</strong><small>Pack and dispatch</small></div><div class="kpi"><span>Revenue, 30 days</span><strong id="kRevenue">₹0</strong><small id="kRevenueNote">Paid orders only</small></div></div>
 
-<div class="tabs" role="tablist"><button role="tab" data-tab="orders" aria-selected="true">Orders <span class="count" id="cOrders">0</span></button><button role="tab" data-tab="add" aria-selected="false">Add an order</button><button role="tab" data-tab="payment" aria-selected="false">Payment &amp; email</button><button role="tab" data-tab="emails" aria-selected="false">Visitor emails <span class="count" id="cLeads">0</span></button></div>
+<div class="tabs" role="tablist"><button role="tab" data-tab="orders" aria-selected="true">Orders <span class="count" id="cOrders">0</span></button><button role="tab" data-tab="add" aria-selected="false">Add an order</button><button role="tab" data-tab="payment" aria-selected="false">Payment &amp; email</button><button role="tab" data-tab="emails" aria-selected="false">Visitor emails <span class="count" id="cLeads">0</span></button><button role="tab" data-tab="promo" aria-selected="false">Coupons &amp; game <span class="count" id="cCoupons">0</span></button></div>
 
 <section data-panel="orders">
 <div class="row" style="margin-top:14px"><label style="flex:1;min-width:220px">Search<input id="search" type="search" placeholder="Order number, name, phone, email or city"></label><button id="refresh" type="button">Refresh</button><button id="exportOrders" type="button">Export CSV</button></div>
@@ -46,6 +46,31 @@
 <div class="card"><h2>Emails people gave you</h2><p class="hint">A website cannot see a visitor’s email address unless they type it. This list holds everyone who placed an order or signed up for new-drop emails in the footer. Anonymous visits are in Analytics.</p>
 <div class="row" style="margin-top:12px"><label style="flex:1;min-width:200px">Search<input id="leadSearch" type="search" placeholder="Email, name or city"></label><label>Show<select id="leadType"><option value="">Everyone</option><option value="customer">Customers</option><option value="subscriber">Subscribers only</option></select></label><button id="copyLeads" type="button">Copy emails</button><button id="exportLeads" type="button">Export CSV</button></div>
 <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Email</th><th>Type</th><th>Name</th><th>City</th><th class="num">Orders</th><th>Came from</th><th>First seen</th><th>Last seen</th></tr></thead><tbody id="leadRows"></tbody></table></div><p id="leadStatus" class="status-line" role="status"></p></div>
+</section>
+<section data-panel="promo" hidden>
+<p id="promoStatus" class="status-line" role="status"></p>
+<div class="card"><h2>Play &amp; win game</h2>
+<p>Visitors enter their email and spin once. The prize is chosen here on the server using the chances below, and each winner gets a one-time coupon code tied to their email. Their email is added to Visitor emails.</p>
+<form id="gameForm">
+<div class="row"><label class="check"><input type="checkbox" id="gameEnabled"> Game is open on the website</label><label>Prize coupons stay valid for (days)<input id="gameDays" type="number" min="1" max="365" step="1" required style="width:110px"></label></div>
+<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Prize shown on the wheel</th><th>What the winner gets</th><th>Percent</th><th>Chance</th><th class="num">Works out to</th><th></th></tr></thead><tbody id="prizeRows"></tbody></table></div>
+<p class="footnote">Chance is a share: a prize with 60 wins about 60 of every 100 spins when all chances add up to 100. A prize with chance 0 is taken off the wheel, so the wheel never shows a prize nobody can win.</p>
+<div class="row" style="margin-top:10px"><button type="button" id="addPrize">+ Add prize</button><button class="primary" type="submit">Save game</button><span id="gamePlays" class="footnote"></span></div>
+<p id="gameStatus" class="status-line" role="status"></p>
+</form></div>
+<div class="card"><h2>Make a coupon</h2>
+<p>Create a code to hand out yourself, or tick "Show on website" to list it in the Offers section of the home page.</p>
+<form id="couponForm">
+<div class="grid3"><label>Code<input name="code" maxlength="20" required placeholder="WELCOME10" style="text-transform:uppercase"></label><label>Gives<select name="type"><option value="percent">Percent off</option><option value="gift">Special gift with the order</option></select></label><label>Percent off<input name="value" type="number" min="1" max="90" step="1" value="10"></label></div>
+<div class="grid3" style="margin-top:10px"><label>How many times it can be used (0 = no limit)<input name="maxUses" type="number" min="0" step="1" value="0"></label><label>Expires on (optional)<input name="expires" type="date"></label><label>Only for this customer email (optional)<input name="email" type="email" maxlength="160" placeholder="customer@example.com"></label></div>
+<label style="margin-top:10px">Note shown with the offer (optional)<input name="note" maxlength="120" placeholder="Welcome offer for first orders"></label>
+<div class="row" style="margin-top:10px"><label class="check"><input type="checkbox" name="public"> Show on website</label><button type="button" id="couponGenerate">Generate a code</button><button class="primary" type="submit">Create coupon</button></div>
+<p id="couponStatus" class="status-line" role="status"></p>
+</form></div>
+<div class="card"><h2>All coupons</h2>
+<div class="row"><label style="flex:1;min-width:200px">Search<input id="couponSearch" type="search" placeholder="Code, email or note"></label><label>Show<select id="couponFilter"><option value="">All coupons</option><option value="owner">Made by you</option><option value="game">Won in the game</option></select></label></div>
+<div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Code</th><th>Gives</th><th>Status</th><th class="num">Used</th><th>Expires</th><th>From</th><th>Who can use it</th><th>Note</th><th></th></tr></thead><tbody id="couponRows"></tbody></table></div>
+</div>
 </section>
 </div>
 <p class="footnote">Customer details are shown only after you enter the owner password or open an order from its alert email. Keep both private.</p>
